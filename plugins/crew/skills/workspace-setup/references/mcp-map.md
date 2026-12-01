@@ -68,9 +68,9 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Decisions
 
-`analytics_list`, `analytics_get`, `analytics_getAnalytics`, `analytics_getExecution`, `analytics_getLineage`, `analytics_getSkillVersionMetrics`, and the decision actions `analytics_approve`, `analytics_editAndSend`, `analytics_reject`, `analytics_submitVerdict`, `analytics_saveFeedback`
+`analytics_list`, `analytics_listWaiting`, `analytics_get`, `analytics_getAnalytics`, `analytics_getExecution`, `analytics_getLineage`, `analytics_getSkillVersionMetrics`, and the decision actions `analytics_approve`, `analytics_editAndSend`, `analytics_reject`, `analytics_submitVerdict`, `analytics_saveFeedback`
 
-- Reading: `analytics_list` and `analytics_get` are the decisions with their signals, rationale, judge verdict and generated content; `analytics_getAnalytics` the aggregates; `analytics_getExecution` every tool call behind one decision, with `ok` and `errorText`; `analytics_getLineage` the sequence a decision belongs to; `analytics_getSkillVersionMetrics` the outcomes per published version. Pass every outcome to count everything; `pageSize` is 25, 50 or 100. `analytics_getExecution` is the only place a tool refused in Shadow shows up.
+- Reading: `analytics_list` and `analytics_get` are the decisions with their signals, rationale, judge verdict and generated content; `analytics_getAnalytics` the aggregates; `analytics_getExecution` every tool call behind one decision, with `ok` and `errorText`; `analytics_getLineage` the sequence a decision belongs to; `analytics_getSkillVersionMetrics` the outcomes per published version. Pass every outcome to count everything; `pageSize` is 25, 50 or 100. `analytics_listWaiting` is every message waiting for approval, oldest wait first, 25 a page by `cursor`: use it to review waiting messages, since acting on one never shifts its pages. Its rows hold no message text; open one with `analytics_get`. `analytics_getExecution` is the only place a tool refused in Shadow shows up.
 - The decision actions need `decisions:write`: the role over the sign-in, or a token with the `reviews` scope. `analytics_approve` and `analytics_editAndSend` send a waiting message to a real person, on a Live Agent only: ask first, every time. `analytics_reject` sends nothing. `analytics_submitVerdict` reviews a decision as the Decisions page does, and a review is final; `analytics_saveFeedback` changes only its note.
 
 ### Workspace context and events
@@ -109,11 +109,25 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 - `accounts_listEventRules`, `accounts_saveEventRule` and `accounts_deleteEventRule` are the workspace's account event rules: which event names are about an account and where its id is. An account Agent (`subject: "account"`) receives only events whose name has one. The read needs any one of `users:read`, `skills:read` or `catalog:read`, so every role and token scope has it, and it answers whether or not account decisions is on. The two writes need `webhooks:write`: a role that can create webhooks, or a token with the `setup` scope. Saving a rule with `about: "account"` stops events of that name creating people and reaching person Agents, and deleting one reverses that: ask first, and say so. `account-agents.md` → "The account event rule" has the fields and refusals.
 - Profile enrichment, Accounts and Account decisions are workspace features: [Workspace features](../../../README.md#workspace-features).
 
+### Find companies and people
+
+`crewdata_findCompanies`, `crewdata_findPeople`
+
+- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+
 ### Calibrate
 
 `calibrate_eligibility`, `calibrate_start`, `calibrate_get`, `calibrate_getCard`, `calibrate_answer`, `calibrate_apply`, `calibrate_applyAnyway`, `calibrate_removeChange`, `calibrate_markKnownGap`, `calibrate_discard`, `calibrate_publish`, `calibrate_listRounds`, `calibrate_liveGate`
 
 - The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow only. `calibrate_liveGate` says what would stop each action sending Live, for the person who takes the Agent Live.
+
+### Product docs
+
+`docs_ask`, `docs_get`
+
+- `docs_ask` answers one question from RudderCrew's public docs and names the pages it used. `isUncertain: true` means the docs did not clearly answer: read the `sources` with `docs_get` or tell the user, never guess. Each call runs a model on RudderCrew's side and takes a few seconds.
+- `docs_get` lists every docs page, or returns one as Markdown. Use it for exact wording.
+- Both describe the product, not this workspace. A skill here is the first source for a job it covers; use the docs tools for a question no skill answers.
 
 ### Not over MCP
 
