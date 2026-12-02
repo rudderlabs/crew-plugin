@@ -42,6 +42,10 @@ them, or ignore them. Claude never sends the message and never approves it.
      reads as a reply to what she did"). Start the note of a change the person asked for with
      "Your suggestion:" ("Your suggestion: Body: adds your Calendly link before the sign-off"), so the
      card shows which changes were theirs and which were yours.
+   - `askedWith`: when the request lists ideas the person ticked, or a suggestion they typed ("My
+     suggestions: …"), pass them back here: `tickedIdeas` for each ticked idea and `ownSuggestion`
+     for what they typed, each word for word as the request gave it. Leave it out when the request
+     has neither. The card sends them with the person's edit so Crew can learn from them.
    If nothing is worth changing, say so in one line and don't call it.
 6. **Reply in a line or two.** Say what you changed in general terms ("tightened the body and made
    the subject specific"), and that you made the changes they suggested. **Do not write the new text in the chat**: the card shows it, and the
@@ -64,7 +68,8 @@ The card's **Ask Claude for suggestions** button sends "Suggest ideas to improve
    **Make edits**. Don't list the ideas in the chat.
 
 The picked ideas come back as the person's own suggestions ("My suggestions: …") when they click
-**Make edits**; apply them as in step 4 above, each with a note starting "Your suggestion:".
+**Make edits**; apply them as in step 4 above, each with a note starting "Your suggestion:", and
+pass them back in `askedWith` as in step 5.
 
 ## When the request is about your suggested version
 
