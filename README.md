@@ -12,6 +12,7 @@
 | [`lead-scoring`](plugins/crew/skills/lead-scoring/SKILL.md)               | "Score our inbound leads and send the hot ones to sales"                       |
 | [`send-list`](plugins/crew/skills/send-list/SKILL.md)                     | "Send this list of trial users to our onboarding Agent"                        |
 | [`calibrate`](plugins/crew/skills/calibrate/SKILL.md)                     | "Review this Agent's last decisions with me"                                   |
+| [`suggest-edits`](plugins/crew/skills/suggest-edits/SKILL.md)             | "Suggest edits to this email before I approve it"                              |
 | [`expand-audience`](plugins/crew/skills/expand-audience/SKILL.md)         | "Find the right person at each of these companies and reach out"               |
 | [`linkedin-outreach`](plugins/crew/skills/linkedin-outreach/SKILL.md)     | "Turn this LinkedIn leads file into an outreach Agent"                         |
 | [`linkedin-campaign`](plugins/crew/skills/linkedin-campaign/SKILL.md)     | "Run a LinkedIn campaign for our launch"                                       |

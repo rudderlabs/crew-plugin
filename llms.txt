@@ -70,7 +70,7 @@ to the <name> workspace; RudderStack is connected too"), then:
   workspace; `connect-rudderstack` to send their RudderStack events to Crew; `connect-warehouse`
   to feed Agents from a warehouse table on a schedule, designing the shape first (a snapshot every
   run, a change, entering a set, or traits on people);
-  `send-list` to hand a list of people to an Agent once; `calibrate` to review an Agent's decisions card by card;
+  `send-list` to hand a list of people to an Agent once; `calibrate` to review an Agent's decisions card by card; `suggest-edits` to suggest edits or ideas for a message waiting for approval, on its review card;
   `lead-scoring` for scoring and routing leads; `expand-audience` to find the right person at each
   company in a list, inside Crew, and hand them to outreach; `linkedin-outreach` whenever the
   human already has the people for LinkedIn outreach (a CSV, a CRM export, their own
