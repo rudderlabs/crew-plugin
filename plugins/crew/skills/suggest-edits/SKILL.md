@@ -44,8 +44,10 @@ them, or ignore them. Claude never sends the message and never approves it.
      card shows which changes were theirs and which were yours.
    - `askedWith`: when the request lists ideas the person ticked, or a suggestion they typed ("My
      suggestions: …"), pass them back here: `tickedIdeas` for each ticked idea and `ownSuggestion`
-     for what they typed, each word for word as the request gave it. Leave it out when the request
-     has neither. The card sends them with the person's edit so Crew can learn from them.
+     for what they typed, each word for word as the request gave it and never text of your own. Leave
+     it out when the request has neither. The card shows them as "Sent as your feedback:" and sends
+     them with the person's edit, so Crew can write reviewer rules from them when the review comes
+     from a person who can edit Agents or from a Decision reviews token.
    If nothing is worth changing, say so in one line and don't call it.
 6. **Reply in a line or two.** Say what you changed in general terms ("tightened the body and made
    the subject specific"), and that you made the changes they suggested. **Do not write the new text in the chat**: the card shows it, and the
