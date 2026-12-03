@@ -44,8 +44,8 @@ The SQL below is Snowflake's, with each alias double-quoted so it arrives in low
 SELECT 'account:' || CAST(a.account_id AS VARCHAR) AS "account_id",
        CAST(a.account_id AS VARCHAR) AS "account_key",
        a.plan AS "plan", a.seats AS "seats",
-       u.active_users_7d AS "active_users_7d", u.active_users_prev_7d AS "active_users_prev_7d",
-       t.open_tickets AS "open_tickets",
+       COALESCE(u.active_users_7d, 0) AS "active_users_7d", COALESCE(u.active_users_prev_7d, 0) AS "active_users_prev_7d",
+       COALESCE(t.open_tickets, 0) AS "open_tickets",
        CAST(a.renewal_date AS VARCHAR) AS "renewal_date"
 FROM accounts a LEFT JOIN usage_weekly u ON u.account_id = a.account_id
 LEFT JOIN tickets_open t ON t.account_id = a.account_id
