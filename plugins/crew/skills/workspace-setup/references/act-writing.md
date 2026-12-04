@@ -176,7 +176,7 @@ Then check every draft's claims against the library before anyone sees it: after
 
 The judge sees the decision record and the generated content, not the raw event or what research tools returned. A true fact the draft uses but the record doesn't contain reads to the judge as invented, and the draft is blocked. So:
 
-- Have each Observe signal state, in plain sentences, the facts it relied on that the judge can't see elsewhere (the agent's own tool results). Profile enrichments and traits are already in front of the judge. Avoid a `FACTS:` line or `[TAG]` labels: they read as a property dump on the Decisions page (see oda-design.md, "Write readings a person would say").
+- Have each Observe signal state, in plain sentences, the facts it relied on that the judge can't see elsewhere (the agent's own tool results). Profile enrichments and traits are already in front of the judge. Avoid a `FACTS:` line or `[TAG]` labels: they read as a property dump on a decision's page (see oda-design.md, "Write readings a person would say").
 - Phrase hard constraints in terms the record can show; a constraint the judge can't check causes false blocks.
 - Treat a block on a genuinely invented fact as the system working. Fix the evidence, not the judge.
 

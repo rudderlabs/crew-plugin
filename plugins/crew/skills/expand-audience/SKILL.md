@@ -88,12 +88,12 @@ A Shadow Agent posts nothing on any channel, the loopback included, so Expand in
 
 Tell the user to do these, in this order, with the reasons:
 
-1. **Check approval is on.** Open each Outreach action in the editor: its "needs approval" switch is on, so every Live message waits on the Decisions page for a person's OK.
+1. **Check approval is on.** Open each Outreach action in the editor: its "needs approval" switch is on, so every Live message waits for a person's OK on its decision's page in Crew, opened from the Agent's Decisions tab.
 2. **Switch Outreach Live** in the editor.
 3. **Replay `found.csv` with `--pass live`**, and send `people.csv` again with `--key profile --pass live` when there is one. Live acts only on new events, and the replay costs no second research. A new pass makes new message ids; Crew forgets the Shadow ones after about a day anyway.
 4. **Read Expand's Shadow `linkedin_url` values once more** (`analytics_get`): every one is a `linkedin.com/in/` profile. A blank one was refused, but a wrong value (a company page, a placeholder word) would post Live and mint a person keyed by nothing better than the decision id. Then **switch Expand Live**, so new seed rows flow end to end from now on. Its only action posts to Crew's own webhook; Live Expand reaches no person. After its first Live decision is delivered (a new seed row, or one account sent under a new pass), Outreach must decide on the hand-off: within a few minutes, `analytics_list` for Outreach (`mode: "live"`, and `outcomes` naming every outcome: `delivered`, `converted`, `awaiting_approval`, `rejected`, `no_action`, `blocked`, `rate_limited`, `deduplicated`, `failed`, `scheduled`, `expired`, because the question is only whether Outreach decided on the hand-off at all: with approval on, the working case is `awaiting_approval`, and a person the replay already handed over comes back `deduplicated`, and an omitted `outcomes` leaves both out) shows a decision for that person whose `eventProperties.decisionId` (`analytics_get`) is the Expand decision's id. The person alone proves nothing, since the replay already minted them. No such decision after ten minutes means the hand-off failed: read the Expand decision's dispatch (`analytics_get`: delivered, or its dispatch error) and then the channel (`handoff.md` § 2, which the Shadow stage never exercised), and switch Expand Off while you find it.
 
-The Decisions page and its pending approvals list are the one place to see what is waiting. To stop everything at once: `agent_update` to `off` on both Agents.
+Each Agent's Decisions tab, filtered on Status to Waiting for approval, is the place to see what is waiting. To stop everything at once: `agent_update` to `off` on both Agents.
 
 ## Known limits
 

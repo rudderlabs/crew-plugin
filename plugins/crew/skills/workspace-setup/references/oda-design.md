@@ -46,7 +46,7 @@ What genuinely earns a signal: **behavioral history and trajectory** — things 
 
 ## Write readings a person would say
 
-A signal's reading is what an operator and a prospect read on the Decisions page, so it should sound like judgment, not like a record. Readings formatted as `WHO: … [TOLD] / FACTS: …` or as CAPS codes (`TEAM_BUYER — …`) were called "a bad experience" by the people reviewing an onboarding-email Agent; rewriting them as plain language fixed it. In each signal's `promptFragment`:
+A signal's reading is what an operator and a prospect read on a decision's page, so it should sound like judgment, not like a record. Readings formatted as `WHO: … [TOLD] / FACTS: …` or as CAPS codes (`TEAM_BUYER — …`) were called "a bad experience" by the people reviewing an onboarding-email Agent; rewriting them as plain language fixed it. In each signal's `promptFragment`:
 
 - Ask for one to three plain sentences, and end with "Put the whole reading in ONE evidence entry, as a single paragraph, not one entry per sentence." The UI renders each evidence entry as a bullet.
 - A graded signal opens with a plain word or phrase ("Team buyer:", "Not an MQL:", "Expert:"), then says why. Refer to those words in priority guidance, options and hard constraints ("when Buying For says Covered…").
@@ -129,7 +129,7 @@ Spacing lives in the follow-up configuration. Note the edge case: fixed day-base
 
 ## Shadow mode
 
-Shadow means **the agent decides but never delivers**. It is one of the agent's three runtime states (Off, Shadow, Live), set on the agent rather than per action; every decision and its generated draft is recorded and visible on the Decisions page, but no send happens. See `agent-schema.md` for how to move between states.
+Shadow means **the agent decides but never delivers**. It is one of the agent's three runtime states (Off, Shadow, Live), set on the agent rather than per action; every decision and its generated draft is recorded and visible on the Agent's Decisions tab, but no send happens. See `agent-schema.md` for how to move between states.
 
 Shadow also refuses any tool it can't classify as a read, so a Shadow agent can decide on less than the same agent would Live. Since Shadow is where a team decides whether to go Live, check that its tools ran (`agent-schema.md` → "Tools in Shadow and dry runs").
 

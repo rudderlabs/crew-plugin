@@ -152,7 +152,7 @@ Typical receivers: a small endpoint that upserts `(account id, tier, decided at,
 
 To send a short reason or a next step with the tier, list them as the action's `payloadTemplate.outputFields` (plain text, one value each) with message instructions that say what each holds (`act-writing.md`). Without message instructions an action generates nothing, which is fine for a webhook that only records the tier.
 
-A Shadow Agent posts nothing. Review its tiers on the account's page or the Decisions page, or with `analytics_list` (`subject: "account"`), before a person takes it Live; the receiver sees its first call only then.
+A Shadow Agent posts nothing. Review its tiers on the account's page or the Agent's Decisions tab, or with `analytics_list` (`subject: "account"`), before a person takes it Live; the receiver sees its first call only then.
 
 ## Telling the account's owner
 
@@ -216,4 +216,4 @@ Everything under [Design that holds on both paths](#design-that-holds-on-both-pa
 - **Dry-run with no events and no account.** Write five account snapshots by hand, each with a made-up `userId` of `account:<id>`, and run them in one `preview_tryEvent` call.
 - **History is the event window.** Once one of the account's events has matched a trigger, Crew keeps that `userId`'s events for 15 days (the default), so a signal can compare today's snapshot with last week's.
 - **The webhook body carries `userId`**, the prefixed account id, in place of `subject` and `account`. Key the receiver on `action` and `userId`.
-- **Review** a Shadow Agent's tiers on the Decisions page or with `analytics_list`.
+- **Review** a Shadow Agent's tiers on the Agent's Decisions tab or with `analytics_list`.

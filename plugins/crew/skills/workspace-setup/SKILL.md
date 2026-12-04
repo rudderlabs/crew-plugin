@@ -13,7 +13,7 @@ The default path has three stages. The first gets one Agent deciding on events i
 | **2. Good decisions**     | The context is placed, the catalog is described, and the drafts read as a person wrote them         |
 | **3. Live and learning**  | A person took the Agent Live in the app; learning is on for the workspace, if wanted                |
 
-Tell the user what is done and what is next in their words: Agent, dry run, Shadow, Live, the Decisions page. Not stage numbers, "body" or "harness".
+Tell the user what is done and what is next in their words: Agent, dry run, Shadow, Live, the Agent's Decisions tab. Not stage numbers, "body" or "harness".
 
 ## Who does what
 
@@ -78,15 +78,15 @@ Optional, and worth it. The `calibrate` skill replays about ten recent real trig
 
 ### 7. Move it to Shadow
 
-First tell the user how often the trigger fires (`catalog_list` counts, or a day of the source's event metrics in RudderStack; with no stream, only on the test events of step 8) and that every match is one model decision on the Decisions page; narrow a busy trigger with a condition (`when`, `references/agent-schema.md`) first. With their yes, `agent_update` with `status: "shadow"`. Turning it on checks the whole body strictly, so fix whatever the refusal names. From then on the Agent decides on each trigger event as it arrives. Read decisions as they come in with `analytics_list` and, for an Agent with tools, check one with `analytics_getExecution`.
+First tell the user how often the trigger fires (`catalog_list` counts, or a day of the source's event metrics in RudderStack; with no stream, only on the test events of step 8) and that every match is one model decision on the Agent's Decisions tab; narrow a busy trigger with a condition (`when`, `references/agent-schema.md`) first. With their yes, `agent_update` with `status: "shadow"`. Turning it on checks the whole body strictly, so fix whatever the refusal names. From then on the Agent decides on each trigger event as it arrives. Read decisions as they come in with `analytics_list` and, for an Agent with tools, check one with `analytics_getExecution`.
 
 ### 8. Send test events, once it is in Shadow
 
-For a customer without a real stream: test events from Claude Code (`references/events-catalog.md` → "Test events from Claude Code"). Get the user's yes before creating the test webhook, and again before sending. Not before step 7: Crew decides on an event only for the Agents that are on when it arrives, and never replays it later, so test events sent to an Off Agent leave the Decisions page empty. If any went out while it was Off, send the same people again with a new `--run`. Then read the decisions as in step 7.
+For a customer without a real stream: test events from Claude Code (`references/events-catalog.md` → "Test events from Claude Code"). Get the user's yes before creating the test webhook, and again before sending. Not before step 7: Crew decides on an event only for the Agents that are on when it arrives, and never replays it later, so test events sent to an Off Agent leave the Agent's Decisions tab empty. If any went out while it was Off, send the same people again with a new `--run`. Then read the decisions as in step 7.
 
 ### 9. Hand over
 
-Show the user where the decisions are (the Decisions page), and list what is left for them in the app: pasting the context, connecting the channels the Agent will send on, and, later, turning it Live.
+Show the user where the decisions are (the Agent's Decisions tab: Agents, the Agent, then Decisions), and list what is left for them in the app: pasting the context, connecting the channels the Agent will send on, and, later, turning it Live.
 
 ## Stage 2: good decisions
 

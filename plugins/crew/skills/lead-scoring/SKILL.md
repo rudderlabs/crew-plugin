@@ -158,7 +158,7 @@ readings and the card.**
 
 1. Tell the user how often the trigger fires (its `seenCount` between `firstSeen` and `lastSeen` in
    `catalog_list`, or a day of `get_source_event_metrics` on the RudderStack MCP) and that in Shadow
-   each match is one model decision, recorded on the Decisions page and sending nothing. On a busy
+   each match is one model decision, recorded on the Agent's Decisions tab and sending nothing. On a busy
    trigger, narrow it with a `when` condition first. With their yes, `agent_update` to `shadow`.
 2. Agree the gate with the user before real leads accumulate: cohort, outcome window, baseline,
    pass thresholds, Cold review and approver (`references/measuring.md`).
