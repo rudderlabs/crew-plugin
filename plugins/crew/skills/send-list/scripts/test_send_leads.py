@@ -6,11 +6,16 @@ Python -I keeps the current folder off the import path, so the test loads
 send_leads.py by its own absolute path. The failure plan these come from: an account row keyed by
 a domain written three ways, a person row sent in account mode, a free-mail
 domain, a missing or duplicate domain, an id column, and the person mode these
-changes must not move."""
+changes must not move. For sending: a 429 that is never waited out, a wait
+that never ends, a Retry-After that is missing or out of range, a refusal
+waited on although sending again cannot help, and the 5xx retry lost."""
 
 import importlib.util
+import io
 import os
 import unittest
+import urllib.error
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("send_leads", os.path.join(HERE, "send_leads.py"))
@@ -99,6 +104,83 @@ class PersonModeUnchanged(unittest.TestCase):
         self.assertEqual(leads[0]["kind"], "linkedin")
         identify, _ = m.payloads(leads[0], "E", "linkedin_url", "shadow")
         self.assertEqual(identify["context"]["externalId"][0]["id"], "https://www.linkedin.com/in/ab")
+
+
+URL = "https://crew.example.com/webhook/w/events"
+
+
+class Answer:
+    def __init__(self, status=202):
+        self.status = status
+        self.headers = mock.Mock(get_content_type=lambda: "application/json")
+
+    def read(self):
+        return b'{"status":"accepted"}'
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def refusal(code, retry_after=None):
+    headers = {} if retry_after is None else {"Retry-After": retry_after}
+    return urllib.error.HTTPError(URL, code, "refused", headers, io.BytesIO(b""))
+
+
+def send(answers):
+    """Posts one event against answers given in order; returns the result, the waits and the calls."""
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request)
+        answer = answers[min(len(calls), len(answers)) - 1]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    with mock.patch.object(m, "OPEN", opener), mock.patch.object(m.time, "sleep") as sleep, \
+            mock.patch("builtins.print"):
+        result = m.post(URL, "token", {"event": "E"})
+    return result, [c.args[0] for c in sleep.call_args_list], len(calls)
+
+
+class Sending(unittest.TestCase):
+    def test_a_429_waits_its_retry_after_then_sends_again(self):
+        result, waits, calls = send([refusal(429, "17"), Answer()])
+        self.assertEqual(result, (True, "202"))
+        self.assertEqual(waits, [17])
+        self.assertEqual(calls, 2)
+
+    def test_a_429_that_never_ends_gives_up(self):
+        result, waits, calls = send([refusal(429, "1")])
+        self.assertEqual(result, (False, "HTTP 429"))
+        self.assertEqual(len(waits), m.RATE_LIMIT_RETRIES)
+        self.assertEqual(calls, m.RATE_LIMIT_RETRIES + 1)
+
+    def test_retry_after_is_kept_between_a_second_and_a_minute(self):
+        for given, waited in (("0", 1), ("3600", 60), (None, 60), ("soon", 60)):
+            with self.subTest(retry_after=given):
+                _, waits, _ = send([refusal(429, given), Answer()])
+                self.assertEqual(waits, [waited])
+
+    def test_other_refusals_are_not_sent_again(self):
+        for code in (400, 401, 403, 422):
+            with self.subTest(code=code):
+                result, waits, calls = send([refusal(code), Answer()])
+                self.assertEqual(result, (False, f"HTTP {code}"))
+                self.assertEqual((waits, calls), ([], 1))
+
+    def test_a_server_error_is_still_tried_twice(self):
+        result, waits, calls = send([refusal(500), refusal(503)])
+        self.assertEqual(result, (False, "HTTP 503"))
+        self.assertEqual((waits, calls), ([2], 2))
+
+    def test_waiting_on_a_429_does_not_spend_the_server_error_retry(self):
+        result, _, calls = send([refusal(429, "1"), refusal(500), Answer()])
+        self.assertEqual(result, (True, "202"))
+        self.assertEqual(calls, 3)
 
 
 if __name__ == "__main__":
