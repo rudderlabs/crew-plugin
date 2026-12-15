@@ -55,7 +55,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 `draft_createForSkill`, `draft_createNew`, `draft_createFromSkill`, `draft_get`, `draft_getForSkill`, `draft_list`, `draft_save`, `draft_discard`, `draft_replaceFromVersion`, `draft_publish`, `draft_convertToStrategy`
 
 - The working copy of a published Agent. Saves are revision-checked.
-- `draft_publish` publishes a working copy onto an Agent that is Off or Shadow and never changes its runtime state; a Live Agent is refused, and a person publishes onto it in the app.
+- `draft_publish` publishes a working copy and never changes the Agent's runtime state. Onto a Live Agent it reaches real customers: `agent-schema.md` → "Runtime state, drafts and publishing" has the rule.
 - `draft_convertToStrategy` rewrites an Options Agent as a Decide-strategy working copy, with no model involved, and publishes nothing; it is refused where the workspace has no Decide strategies.
 
 ### Dry runs and replays
@@ -121,7 +121,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `calibrate_eligibility`, `calibrate_start`, `calibrate_get`, `calibrate_getCard`, `calibrate_answer`, `calibrate_apply`, `calibrate_applyAnyway`, `calibrate_removeChange`, `calibrate_markKnownGap`, `calibrate_discard`, `calibrate_publish`, `calibrate_listRounds`, `calibrate_liveGate`
 
-- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow only. `calibrate_liveGate` says what would stop each action sending Live, for the person who takes the Agent Live.
+- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow, or to Live on the user's explicit yes. `calibrate_liveGate` says what would stop each action sending Live.
 
 ### Product docs
 
@@ -133,9 +133,9 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Not over MCP
 
-By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
+By design: creating a workspace or inviting people, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature or the setting that lets assistants take Agents Live, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
 
-**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is a person's decision in the app.
+**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is the user's decision: make the switch only on their explicit yes.
 
 ## Workspace features
 

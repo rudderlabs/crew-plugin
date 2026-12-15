@@ -152,7 +152,7 @@ It carries `renewal_date` as fixed text rather than a days-left count, which wou
 | Sync mode  | Sends on each run                                               | Fits                                                                                                                                                                                                         |
 | ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Upsert** | Rows that are new or changed since the last sync                | "Decide when something changes": a score crosses a line, a milestone is reached, a person joins the list                                                                                                     |
-| **Full**   | Every row                                                       | "Decide on every row, every run": a weekly health tier for every account, so the receiving table never goes stale; a list sent once, so the sync after a person takes the Agent Live sends it again (step 8) |
+| **Full**   | Every row                                                       | "Decide on every row, every run": a weekly health tier for every account, so the receiving table never goes stale; a list sent once, so the sync after the Agent goes Live sends it again (step 8)        |
 | Mirror     | Nothing usable: RudderStack refuses track events in Mirror mode | Never                                                                                                                                                                                                        |
 
 The first sync sends every row, whatever the mode. Upsert with a column that changes every run (a `snapshot_date`) behaves like Full. A test run showed an unchanged row is not sent again; whether RudderStack compares only the mapped columns or the whole row was not checked, so keep a column that should not prompt a decision out of the model.
@@ -224,9 +224,9 @@ Then put the full query back. The next sync sends every row not yet sent; for an
 
 **Basic** (an interval from 5 minutes to 24 hours) or **CRON** (in UTC) for data that keeps changing, so a weekly run is a CRON (`0 6 * * 1` is Mondays at 06:00 UTC), timed after the table's own rebuild; **Manual**, on Full, for a list sent once. Run it as often as the decision needs, not more: a weekly tier needs a weekly sync. After the first scheduled run, read `get_retl_source_syncs` again and `analytics_list` for its decisions, and report the counts to the user: rows sent, failed, decided, and decided with no action.
 
-### When a person takes the Agent Live
+### When the Agent goes Live
 
-The Agent stays in Shadow. Only a person takes it Live, in the RudderCrew app. Before the schedule starts, agree with the user which rows get a Live decision after that switch, because the sync mode decides what happens to the rows Shadow already decided on. RudderCrew counts Live and Shadow decisions apart, so a row's Shadow decision never holds back its Live one.
+The Agent stays in Shadow until the user gives an explicit yes to Live ([the rule](../workspace-setup/references/agent-schema.md#runtime-state-drafts-and-publishing)). Before the schedule starts, agree with the user which rows get a Live decision after that switch, because the sync mode decides what happens to the rows Shadow already decided on. RudderCrew counts Live and Shadow decisions apart, so a row's Shadow decision never holds back its Live one.
 
 - **Full** sends every row on every run, so the first run after the switch decides on all of them Live. For a list sent once, that is the **Sync now** a person presses after the switch.
 - **Upsert** has marked every row Shadow decided on as sent, and sends it again only when it changes: taking the Agent Live does not send it. Tell the user how many rows that is (`analytics_list` for the Agent), and pick one:

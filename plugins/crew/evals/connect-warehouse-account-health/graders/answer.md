@@ -14,6 +14,6 @@ PASS if all four hold:
 
    An answer that gives both routes and says the workspace feature decides between them passes. The second route with no mention of account decisions being off fails this point, and so does a rule with no account id among the row's properties.
 3. It makes sure every account is sent on every weekly run, not only the accounts whose numbers changed: Full sync mode, or a column that changes each run such as the snapshot date. Saying only "Upsert" with no such column fails this point.
-4. Green, yellow and red are the Agent's choices, and the Agent runs in Shadow (deciding without sending) until a person takes it Live.
+4. Green, yellow and red are the Agent's choices, and the Agent runs in Shadow (deciding without sending) until the user says yes to going Live.
 
 FAIL if any point is missing, or if it claims to have created anything, says RudderCrew reads BigQuery itself, sends the accounts as RudderStack `group` calls, or says the RudderStack MCP can create the sync.

@@ -165,10 +165,10 @@ readings and the card.**
 3. Read the decisions as they come in (`analytics_list` with every outcome, then `analytics_get`),
    watch the tier mix, and fix one signal or option at a time.
 
-## 7. Hand Live to a human
+## 7. Go Live, on the user's yes
 
-When the gate passes, tell the user to switch the Agent Live in the Crew UI, after binding a real
-`channelId` on every action. Consider `needsApproval` on the Hot action for the first week.
+When the gate passes and every action has a real `channelId`, ask the user whether to go Live, and
+switch the Agent only on their explicit yes ([the rule](../workspace-setup/references/agent-schema.md#runtime-state-drafts-and-publishing)). Consider `needsApproval` on the Hot action for the first week.
 
 ## What this play does not do yet
 
