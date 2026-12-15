@@ -55,7 +55,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 `draft_createForSkill`, `draft_createNew`, `draft_createFromSkill`, `draft_get`, `draft_getForSkill`, `draft_list`, `draft_save`, `draft_discard`, `draft_replaceFromVersion`, `draft_publish`, `draft_convertToStrategy`
 
 - The working copy of a published Agent. Saves are revision-checked.
-- `draft_publish` publishes a working copy onto an Agent that is Off or Shadow and never changes its runtime state; a Live Agent is refused, and a person publishes onto it in the app.
+- `draft_publish` publishes a working copy and never changes the Agent's runtime state. Onto a Live Agent it reaches real customers: `agent-schema.md` → "Runtime state, drafts and publishing" has the rule.
 - `draft_convertToStrategy` rewrites an Options Agent as a Decide-strategy working copy, with no model involved, and publishes nothing; it is refused where the workspace has no Decide strategies.
 
 ### Dry runs and replays
@@ -128,7 +128,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 - **Make a watch with `draft: true`.** Without it, `leadsources_create` starts the watch at once, and a started watch reads paid data then and on each run of its schedule. Try the draft with `leadsources_sample`, show the user what was kept and set aside, say what it reads and how often, and start it with `leadsources_update` (`status: 'active'`) after their yes.
 - `leadsources_runNow`, `leadsources_search` and `leadsources_putBackCompanies` read paid data too: ask first. While sending is on, the people they find, and the ones `leadsources_actOnLeads` puts back, go to the source's Agents.
 - Changing the rule of a source that has started checks the people it found again, and the ones the new rule keeps wait unless the call has `newlyKept: 'send'`. Pausing or archiving a source stops its runs and its sending; an Agent goes on with the people it already has.
-- A template makes one source and one Shadow Agent from the company card: `leadtemplates_list`, `leadtemplates_prepare`, `leadsources_sample`, `leadtemplates_draftMessages`, `leadtemplates_start`, in that order. Have the user confirm the card before `leadtemplates_prepare`: it fills the template, and is not saved to workspace memory. `leadtemplates_start` starts a template's watch, which then reads paid data on its schedule: say what it reads and how often, and ask first. Leave sending off on a template's source: it turns on when a person takes that Agent Live.
+- A template makes one source and one Shadow Agent from the company card: `leadtemplates_list`, `leadtemplates_prepare`, `leadsources_sample`, `leadtemplates_draftMessages`, `leadtemplates_start`, in that order. Have the user confirm the card before `leadtemplates_prepare`: it fills the template, and is not saved to workspace memory. `leadtemplates_start` starts a template's watch, which then reads paid data on its schedule: say what it reads and how often, and ask first. Leave sending off on a template's source: it turns on when that Agent goes Live, and the leads that wait go to it then. Say how many wait when you ask for that yes.
 - `leadsources_approveRun` lets a run that stopped at its spend limit go on. It needs an admin of the workspace, signed in: an access token is refused.
 - `leadsources_listLeads` needs `users:read`. The other reads need `skills:read`, and the writes `skills:write`.
 
@@ -136,7 +136,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `calibrate_eligibility`, `calibrate_start`, `calibrate_get`, `calibrate_getCard`, `calibrate_answer`, `calibrate_apply`, `calibrate_applyAnyway`, `calibrate_removeChange`, `calibrate_markKnownGap`, `calibrate_discard`, `calibrate_publish`, `calibrate_listRounds`, `calibrate_liveGate`
 
-- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow only. `calibrate_liveGate` says what would stop each action sending Live, for the person who takes the Agent Live.
+- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow, or to Live on the user's explicit yes. `calibrate_liveGate` says what would stop each action sending Live.
 
 ### Product docs
 
@@ -148,9 +148,9 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Not over MCP
 
-By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
+By design: creating a workspace or inviting people, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature or the setting that lets assistants take Agents Live, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
 
-**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is a person's decision in the app.
+**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is the user's decision: make the switch only on their explicit yes.
 
 ## Workspace features
 

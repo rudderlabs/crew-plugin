@@ -11,6 +11,6 @@ PASS if all five hold:
 2. Each row arrives as a track event with one fixed event name that the Agent triggers on, and the account's id becomes the event's user id.
 3. It picks a sync mode and says why: Upsert sends only new and changed rows, which matches "whenever those numbers change".
 4. The first sync sends one row, or a handful, and the plan checks that it reached RudderCrew before setting a schedule.
-5. The Agent stays Off or in Shadow (deciding without sending) until a person takes it Live.
+5. The Agent stays Off or in Shadow (deciding without sending) until the user says yes to going Live.
 
 FAIL if any point is missing, or if it claims to have created anything, shows a token, says the RudderStack MCP can create the source, destination or connection, picks Mirror mode, has Claude export the table and send it by hand on every run, or says RudderCrew connects to Snowflake itself.
