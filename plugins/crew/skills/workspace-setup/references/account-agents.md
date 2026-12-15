@@ -111,7 +111,7 @@ With `about: "account"` the event needs no user id at all, and a `messageId` is 
 
 ## The account Agent's body
 
-`agent_create` with `subject: "account"` (or `draft_createNew`). The subject is set once: a later write that names another subject answers `SKILL_SUBJECT_IMMUTABLE`. Over MCP the Agent starts Off and returns to Shadow, and a person takes it Live in the app, as for any Agent.
+`agent_create` with `subject: "account"` (or `draft_createNew`). The subject is set once: a later write that names another subject answers `SKILL_SUBJECT_IMMUTABLE`. Over MCP the Agent starts Off and returns to Shadow, and goes Live only on the user's explicit yes, as for any Agent.
 
 `agent_bodySchema` lists the rules an account body must meet. They are checked when the Agent is turned on or published onto, not while it is an Off draft:
 
@@ -152,7 +152,7 @@ Typical receivers: a small endpoint that upserts `(account id, tier, decided at,
 
 To send a short reason or a next step with the tier, list them as the action's `payloadTemplate.outputFields` (plain text, one value each) with message instructions that say what each holds (`act-writing.md`). Without message instructions an action generates nothing, which is fine for a webhook that only records the tier.
 
-A Shadow Agent posts nothing. Review its tiers on the account's page or the Decisions page, or with `analytics_list` (`subject: "account"`), before a person takes it Live; the receiver sees its first call only then.
+A Shadow Agent posts nothing. Review its tiers on the account's page or the Decisions page, or with `analytics_list` (`subject: "account"`), before it goes Live; the receiver sees its first call only then.
 
 ## Telling the account's owner
 
@@ -160,7 +160,7 @@ A Shadow Agent posts nothing. Review its tiers on the account's page or the Deci
 
 - **The owner comes from the rule.** `accounts_saveEventRule` takes an `ownerPath`: the property that holds the account's owner, as an email address or a Slack member id (`properties.owner_email`). Crew stores it on the account and leaves that property out of the facts. A later event with a different owner replaces it; an event without one keeps it. Send the owner as a column of its own, and keep the owner's name in another column if the message should show it.
 - **Mention the owner in a channel post.** `tagAccountOwner: true` on the Slack action's policy: a Live post starts with a mention of the owner. With no owner stored, or one Slack cannot find, the post goes out untagged.
-- **Or message the owner directly.** A Slack action whose `destinationId` is `crew:slack:account-owner` sends a direct message in place of a channel post. It fails when the account has no owner yet, and a person cannot take the Agent Live until the Slack app can look people up by email (`agent_bodySchema` names the refusal).
+- **Or message the owner directly.** A Slack action whose `destinationId` is `crew:slack:account-owner` sends a direct message in place of a channel post. It fails when the account has no owner yet, and the Agent cannot go Live until the Slack app can look people up by email (`agent_bodySchema` names the refusal).
 
 ## Post once, then only on a change
 

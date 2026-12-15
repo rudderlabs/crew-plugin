@@ -98,7 +98,7 @@ The Crew MCP server is `https://crew.rudderstack.com/mcp` (Streamable HTTP, OAut
 
 ## Your first Agent
 
-After signing in, ask for the work in plain words, such as "build an Agent that welcomes new signups". The `workspace-setup` skill takes it in steps, and asks for your yes before it publishes a change, moves an Agent to Shadow, creates a webhook or sends events:
+After signing in, ask for the work in plain words, such as "build an Agent that welcomes new signups". The `workspace-setup` skill takes it in steps, and asks for your yes before it publishes a change, moves an Agent to Shadow or Live, creates a webhook or sends events:
 
 1. **Claude reads your workspace** and tells you what already exists, so nothing is created twice.
 2. **It creates the Agent Off.** An Off Agent decides nothing and sends nothing.
@@ -107,7 +107,7 @@ After signing in, ask for the work in plain words, such as "build an Agent that 
 5. **Optionally, Calibrate.** Once real trigger events have arrived, Claude replays about ten of them and you mark each decision right or wrong. With test events only, this comes after step 7.
 6. **It moves the Agent to Shadow,** after telling you how often the trigger fires. In Shadow the Agent decides on each new trigger event and sends nothing. Read the decisions on the Decisions page in the Crew app.
 7. **Without RudderStack, it sends test events from Claude Code,** now that the Agent is in Shadow. Crew decides only on events that arrive while an Agent is on and never replays earlier ones, so test events sent any sooner would leave the Decisions page empty.
-8. **You take it Live in the Crew app:** connect the channels the Agent sends on, then switch it Live. Claude never turns an Agent Live. Claude also hands you the workspace context to paste on the Context page; only a workspace admin can save it, and nothing waits on it.
+8. **You decide when it goes Live:** connect the channels the Agent sends on in the Crew app, then switch it Live there or tell Claude to. Claude takes an Agent Live only on your explicit yes, and a workspace can turn that off for assistants in Settings → MCP. Claude also hands you the workspace context to paste on the Context page; only a workspace admin can save it, and nothing waits on it.
 
 ## Update, try, remove
 
