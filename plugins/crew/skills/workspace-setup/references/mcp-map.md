@@ -115,7 +115,20 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crewdata_findCompanies`, `crewdata_findPeople`
 
-- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, add them to a [lead source](#lead-sources) where the workspace has Lead sources, or send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+
+### Lead sources
+
+`leadsources_list`, `leadsources_get`, `leadsources_create`, `leadsources_update`, `leadsources_splitRule`, `leadsources_sample`, `leadsources_getSample`, `leadsources_importRows`, `leadsources_setSending`, `leadsources_listLeads`, `leadsources_listRuns`, `leadsources_listExclusions`, `leadsources_addExclusions`, and the lead gen templates `leadtemplates_list`, `leadtemplates_prepare`, `leadtemplates_draftMessages`, `leadtemplates_start`
+
+- A lead source is a list of people that reaches Agents as `Lead Found` events, one for each person: people you import, people found by a search, or a watch that keeps looking. It is a [workspace feature](../../../README.md#workspace-features). Where it is on, it is the way to give an Agent people found in another tool or with `crewdata_findPeople`: no webhook is needed.
+- **Tie the Agent to its source.** Its trigger is the event `Lead Found` with the condition `lead_source_id` = the source's `id`. Without the condition, the Agent takes the leads of every source.
+- **`leadsources_setSending` starts the sending: ask first, every time.** Each lead is sent once. One sent while its Agent is in Shadow does not go again when the Agent is Live, and a Live Agent can write to real people. Before you ask, say how many leads wait, which Agents take them, and whether each is in Shadow or Live. To review drafts first, import a few people as a source of their own.
+- `leadsources_importRows` sends nothing. Rows added while sending is on are held until `leadsources_setSending` is called again with `sending: true`, so ask again for them.
+- A watch made with `leadsources_create` is a draft: try it with `leadsources_sample`, show the user what was kept and set aside, then they start it in the app. `leadsources_update` changes only the name of a source that has started.
+- A template makes one source and one Shadow Agent from the company card: `leadtemplates_list`, `leadtemplates_prepare`, `leadsources_sample`, `leadtemplates_draftMessages`, `leadtemplates_start`, in that order. `leadtemplates_prepare` saves the card to workspace memory, so have the user confirm it first. Leave sending off on a template's source: it turns on when a person takes that Agent Live.
+- In the app only: starting a watch that no template made, running a source now, approving what a run spends, and putting back a lead that was set aside.
+- `leadsources_listLeads` needs `users:read`. The other reads need `skills:read`, and the writes `skills:write`.
 
 ### Calibrate
 
@@ -133,7 +146,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Not over MCP
 
-By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
+By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context (except the company card a [lead gen template](#lead-sources) saves), importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
 
 **Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is a person's decision in the app.
 
