@@ -60,11 +60,14 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Dry runs and replays
 
-`preview_tryEvent`, `preview_start`, `preview_get`, `preview_listRecent`
+`preview_tryEvent`, `preview_start`, `preview_get`, `preview_listRecent`, `preview_addCase`, `preview_removeCase`, `preview_editEvent`, `preview_resetEdits`, `preview_rerun`
 
 - `preview_tryEvent` is a synchronous dry run on one event, or on a list of up to 10 with one answer each. For several people or events, always one call with a list. It needs no webhook and no past decisions, and can time out on research-heavy Agents. With `followUpOf: <a delivered decision id>` in place of `event` it rehearses the Agent's next follow-up after that message (Live or Shadow), standing the follow-up gap later with the person's history as of then: the way to read follow-up guidance before going Live.
 - `preview_start` replays a draft against decisions the Agent already made, and `preview_get` reads the run; `preview_listRecent` lists recent runs.
-- Both cost money. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused, unless a person marked it read-only in the app: `agent-schema.md` → "Tools in Shadow and dry runs") and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
+- A replay's scenarios can be changed. `preview_addCase` adds a past decision of this Agent as a scenario: find its id with `analytics_list`, and name the outcome there to find decisions that ended in no action. `preview_removeCase` removes one. `preview_editEvent` changes a scenario's event name, or sets and unsets its properties by dot path (`address.city`); properties it does not name keep their values, and the person, their profile and their earlier events cannot be changed. `preview_resetEdits` puts one scenario, or every edited one, back to the event as it was recorded.
+- Adding, editing and resetting run nothing. Call `preview_rerun` with the keys of the scenarios that changed, then read the run with `preview_get`. When a scenario's event was edited, say so with the answer and name the change: it describes an event that did not happen.
+- A replay tests the draft it was started with. After the draft changes, `preview_get` reports `draftStale`; call `preview_start` again with `fromRunId` set to that run, and the new run uses the same scenarios and edits. When it answers `reused: true`, a run for the new draft already existed and the scenarios it lacked were added to it: run only the keys in `carriedCaseKeys`.
+- A dry run and a replay both cost money. A replay runs each scenario twice, once on the published version and once on the draft; before running more than five scenarios in one call, tell the user the count and wait for their yes. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused, unless a person marked it read-only in the app: `agent-schema.md` → "Tools in Shadow and dry runs") and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
 
 ### Decisions
 
