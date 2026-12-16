@@ -85,9 +85,13 @@ The chain from Decide to Act is: an **option** (`actId`) → an **act** → the 
 
 An agent's runtime state is one value on the agent row: **Off**, **Shadow** or **Live**. This section is the plugin's one statement of it; other skills link here.
 
-- `off` — not evaluating. `agent_create` always creates the agent Off, and an Off body is parsed leniently, so a half-built agent saves. Over MCP the server stores the created agent's mode as Shadow whatever the body says (the `neverLive` pin), so resuming it from the Agents list starts it in Shadow; going Live is a human step in the editor. Send `launchMode: "shadow"` anyway, so the body says what it will run as.
+- `off` — not evaluating. `agent_create` always creates the agent Off, and an Off body is parsed leniently, so a half-built agent saves. Over MCP the server stores the created agent's mode as Shadow whatever the body says (the `neverLive` pin), so resuming it from the Agents list starts it in Shadow, and going Live is always its own step. Send `launchMode: "shadow"` anyway, so the body says what it will run as.
 - `shadow` — decides on real events, every send suppressed, **Slack posts included**. Drafts are reviewed on the Decisions page, not in the Slack channel the action targets; tell the user so when the action is a Slack post for a human to review. Tools that don't classify as reads are refused too, so a Shadow decision can rest on less than a Live one would ([below](#tools-in-shadow-and-dry-runs)). Reached with `agent_update { skillId, version, status: "shadow" }`; that call carries no body.
-- `live` — decides and sends. Refused over MCP: a person turns an agent Live in the UI.
+- `live` — decides and sends for real. Claude takes an Agent Live only on the user's explicit yes to exactly that.
+  - **Ask first.** Show what the Agent will send, to whom and on which channel. A request to build, publish or test an Agent is not that yes.
+  - **Then** `agent_update { skillId, version, status: "live", expectedUpdatedAt }`, with the `updatedAt` from the `agent_get` you showed them: a version someone published since is refused instead of going Live. `calibrate_liveGate` with `of: "published"` says beforehand what would stop each action sending.
+  - **Publishing onto a Live Agent** (`draft_publish`, `calibrate_publish`) keeps it Live and sends the new content to real customers from its next decision. It needs its own yes, to the change you showed.
+  - **A workspace can keep both for people**, by turning off **Let AI assistants take Agents Live** in Settings → MCP. Both calls then answer `FORBIDDEN`: a person does it in the app. Never stop a Live Agent or move it to Shadow to get around that.
 
 The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. Publishing re-stamps both from the row, so a body you write can't change the runtime state. A draft body must carry `launchMode` `shadow` or `live`, never `off`.
 
@@ -95,7 +99,7 @@ The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. P
 
 **The working copy may be the user's.** A published Agent has one working copy, the one the app's editor shows, and `draft_save` replaces it whole; `draft_getForSkill` shows whether one exists. If the user is editing the Agent in the app, don't save to it: copy the Agent into a separate working copy with `draft_createFromSkill`, dry-run that copy by its `draftId`, and give the user the changed fields to paste. Never `draft_publish` the copy, which would make it a new Agent; `draft_discard` it when done.
 
-**Publishing over MCP.** `draft_publish` publishes a draft for an agent that isn't Live. After a publish, read the Agent back with `agent_get` and check that `body.version` went up before telling the user it is published: a refused call can look like a finished one.
+**Publishing over MCP.** `draft_publish` publishes a draft and never changes the runtime state; onto a Live agent it needs its own yes (the `live` rule above). After a publish, read the Agent back with `agent_get` and check that `body.version` went up before telling the user it is published: a refused call can look like a finished one.
 
 **`agent_create` stores the body it is given as the published version 1**, Off, as above. Two things to know when a body goes out as a fresh agent:
 

@@ -55,7 +55,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 `draft_createForSkill`, `draft_createNew`, `draft_createFromSkill`, `draft_get`, `draft_getForSkill`, `draft_list`, `draft_save`, `draft_discard`, `draft_replaceFromVersion`, `draft_publish`, `draft_convertToStrategy`
 
 - The working copy of a published Agent. Saves are revision-checked.
-- `draft_publish` publishes a working copy onto an Agent that is Off or Shadow and never changes its runtime state; a Live Agent is refused, and a person publishes onto it in the app.
+- `draft_publish` publishes a working copy and never changes the Agent's runtime state. Onto a Live Agent it reaches real customers: `agent-schema.md` → "Runtime state, drafts and publishing" has the rule.
 - `draft_convertToStrategy` rewrites an Options Agent as a Decide-strategy working copy, with no model involved, and publishes nothing; it is refused where the workspace has no Decide strategies.
 
 ### Dry runs and replays
@@ -115,13 +115,28 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crewdata_findCompanies`, `crewdata_findPeople`
 
-- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, add them to a [lead source](#lead-sources) where the workspace has Lead sources, or send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+
+### Lead sources
+
+`leadsources_list`, `leadsources_get`, `leadsources_create`, `leadsources_update`, `leadsources_splitRule`, `leadsources_sample`, `leadsources_getSample`, `leadsources_importRows`, `leadsources_setSending`, `leadsources_listLeads`, `leadsources_listRuns`, `leadsources_listExclusions`, `leadsources_addExclusions`, `leadsources_removeExclusion`, `leadsources_runNow`, `leadsources_search`, `leadsources_actOnLeads`, `leadsources_listCompanies`, `leadsources_putBackCompanies`, `leadsources_approveRun`, `leadsources_closeRun`, and the lead gen templates `leadtemplates_list`, `leadtemplates_prepare`, `leadtemplates_draftMessages`, `leadtemplates_start`
+
+- A lead source is a list of people that reaches Agents as `Lead Found` events, one for each person: people you import, people found by a search, or a watch that keeps looking. It is a [workspace feature](../../../README.md#workspace-features). Where it is on, it is the way to give an Agent people found in another tool or with `crewdata_findPeople`: no webhook is needed.
+- **Tie the Agent to its source.** Its trigger is the event `Lead Found` with the condition `lead_source_id` = the source's `id`. The condition is required, one trigger for each source: without it the Agent cannot be published or turned on.
+- **`leadsources_setSending` starts the sending: ask first, every time.** Each lead is sent once. One sent while its Agent is in Shadow does not go again when the Agent is Live, and a Live Agent can write to real people. Before you ask, say how many leads wait, which Agents take them, and whether each is in Shadow or Live. To review drafts first, import a few people as a source of their own.
+- `leadsources_importRows` on a source with sending on sends: the people go to its Agents at once, once each, and a Live Agent can write to them. Read `sending` with `leadsources_get` first, and say how many you added and whether the Agent is in Shadow or Live. With sending off they wait.
+- **Make a watch with `draft: true`.** Without it, `leadsources_create` starts the watch at once, and a started watch reads paid data then and on each run of its schedule. Try the draft with `leadsources_sample`, show the user what was kept and set aside, say what it reads and how often, and start it with `leadsources_update` (`status: 'active'`) after their yes.
+- `leadsources_runNow`, `leadsources_search` and `leadsources_putBackCompanies` read paid data too: ask first. While sending is on, the people they find, and the ones `leadsources_actOnLeads` puts back, go to the source's Agents.
+- Changing the rule of a source that has started checks the people it found again, and the ones the new rule keeps wait unless the call has `newlyKept: 'send'`. Pausing or archiving a source stops its runs and its sending; an Agent goes on with the people it already has.
+- A template makes one source and one Shadow Agent from the company card: `leadtemplates_list`, `leadtemplates_prepare`, `leadsources_sample`, `leadtemplates_draftMessages`, `leadtemplates_start`, in that order. Have the user confirm the card before `leadtemplates_prepare`: it fills the template, and is not saved to workspace memory. `leadtemplates_start` starts a template's watch, which then reads paid data on its schedule: say what it reads and how often, and ask first. Leave sending off on a template's source: it turns on when that Agent goes Live, and the leads that wait go to it then. Say how many wait when you ask for that yes.
+- `leadsources_approveRun` lets a run that stopped at its spend limit go on. It needs an admin of the workspace, signed in: an access token is refused.
+- `leadsources_listLeads` needs `users:read`. The other reads need `skills:read`, and the writes `skills:write`.
 
 ### Calibrate
 
 `calibrate_eligibility`, `calibrate_start`, `calibrate_get`, `calibrate_getCard`, `calibrate_answer`, `calibrate_apply`, `calibrate_applyAnyway`, `calibrate_removeChange`, `calibrate_markKnownGap`, `calibrate_discard`, `calibrate_publish`, `calibrate_listRounds`, `calibrate_liveGate`
 
-- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow only. `calibrate_liveGate` says what would stop each action sending Live, for the person who takes the Agent Live.
+- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow, or to Live on the user's explicit yes. `calibrate_liveGate` says what would stop each action sending Live.
 
 ### Product docs
 
@@ -133,9 +148,9 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Not over MCP
 
-By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
+By design: creating a workspace or inviting people, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature or the setting that lets assistants take Agents Live, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
 
-**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is a person's decision in the app.
+**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is the user's decision: make the switch only on their explicit yes.
 
 ## Workspace features
 
