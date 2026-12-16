@@ -126,32 +126,34 @@ The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. P
 
 One gate sits in front of every tool call:
 
-| Mode                                                        | A tool runs when                                                                 |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Live                                                        | always                                                                           |
-| Shadow                                                      | its effect classifies as `read`                                                  |
-| Dry run (`preview_tryEvent`, replays, the editor's Dry Run) | its server declares `readOnlyHint: true` **and** its effect classifies as `read` |
+| Mode                                                        | A tool runs when                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Live                                                        | always                                                                            |
+| Shadow                                                      | its server declares `readOnlyHint: true`, or its effect classifies as `read`     |
+| Dry run (`preview_tryEvent`, replays, the editor's Dry Run) | its server declares `readOnlyHint: true`                                          |
 
-**How a tool is classified.** Crew reads the tool's name, its description and the server's annotations, and keeps the most severe reading:
+**`readOnlyHint: true` is taken as it stands.** Crew does not weigh the tool's name or description against it, so a declared read-only tool runs whatever words its description uses. The one exception: a tool its server declares both `readOnlyHint: true` and `destructiveHint: true` is refused.
 
-- A write verb anywhere in the name or the description (`add`, `create`, `send`, `set`, `update` and more) makes it a write, even when the server says `readOnlyHint: true`.
+**A tool with no `readOnlyHint: true` is classified** from its name, its description and the server's other annotations, keeping the most severe reading:
+
+- A write verb anywhere in the name or the description (`add`, `create`, `send`, `set`, `update` and more) makes it a write.
 - A destructive verb (`delete`, `remove` and more), or `destructiveHint: true`, makes it destructive.
-- A name and description with no verb the classifier knows give `unknown`, even with `readOnlyHint: true`, and `unknown` is refused. A read verb (`get`, `list`, `search`, `fetch` and more) is what makes a tool a read.
+- A name and description with no verb the classifier knows give `unknown`, and `unknown` is refused. A read verb (`get`, `list`, `search`, `fetch` and more) is what makes a tool a read.
 
-The two tools from that agent:
+The two tools from that agent. The first was refused at the time, for the word "Set" in its description; a declared read-only tool no longer is:
 
-| Tool                                                             | Server says                                  | Classified                                                                        | In Shadow |
-| ---------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------- | --------- |
-| `Twitter_MCP__get_user_last_tweets`                              | `readOnlyHint: true`                         | write: its description says "Set includeReplies=true…", and `set` is a write verb | refused   |
-| `Apify_Linkedin_Integration__harvestapi--linkedin-profile-posts` | `destructiveHint: true` (Apify's annotation) | destructive                                                                       | refused   |
+| Tool                                                             | Server says                                  | Result                                                         |
+| ---------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- |
+| `Twitter_MCP__get_user_last_tweets`                              | `readOnlyHint: true`                         | runs in Shadow and dry runs, whatever its description says     |
+| `Apify_Linkedin_Integration__harvestapi--linkedin-profile-posts` | `destructiveHint: true` (Apify's annotation) | destructive: refused until a person marks it read-only         |
 
 **The refusal is quiet.** The model reads "Error: tool <name> was not run because this is a shadow run…" and carries on with what it has. The decision lands, usually with a signal that couldn't find what the tool would have returned. Nothing on the Agent page shows it. And the UI tool picker's **Select read-only** looks only at the server's `readOnlyHint` and `destructiveHint`, so it selects `get_user_last_tweets` along with the real reads.
 
 **Check, don't assume.** This rule is being worked on, so verify each agent rather than trusting a list:
 
-1. **Before building:** `mcp_listTools`, and read each bound tool's `enrichmentReadAllowed`. It is the dry-run gate's own answer. `true` means the tool runs in a dry run and in Shadow. `false` means a dry run refuses it and Shadow may too; both tools above were `false`.
+1. **Before building:** `mcp_listTools`, and read each bound tool's `enrichmentReadAllowed`. It is the dry-run gate's own answer. `true` means the tool runs in a dry run and in Shadow. `false` means a dry run refuses it and Shadow may too; the Apify tool above is `false`.
 2. **After the first Shadow decision:** `analytics_getExecution {decisionId}`. Every entry in `calls[]` should be `ok: true`. A refused call has `ok: false` and an `errorText` containing "was not run because this is a shadow run".
-3. **When a tool is refused,** get the fact another way, usually a research enrichment ([next section](#what-a-person-says-publicly-an-enrichment-not-a-tool)), or drop the tool. If the tool only reads and the refusal is wrong (an API connection that searches with a POST, an MCP tool whose description contains a word such as "create"), a person can mark it **Read-only** on its connection in the RudderCrew app, under Settings > Integrations. A dry run and Shadow then call it. You cannot set the mark over MCP: ask the person, and tell them RudderCrew does not check it, so a marked tool that writes makes that change for real. Afterwards `mcp_listTools` shows `readOnlyMarked: true` and `refusal: null` for the tool, and `apiconnections_list` shows `read_only: true` and `tool_refusal: null`. Don't leave a refused tool bound: the Shadow period then measures an agent that decides on less than the one going Live.
+3. **When a tool is refused,** get the fact another way, usually a research enrichment ([next section](#what-a-person-says-publicly-an-enrichment-not-a-tool)), or drop the tool. If the tool only reads and the refusal is wrong (an API connection that searches with a POST, an MCP tool whose server does not declare it read-only), a person can mark it **Read-only** on its connection in the RudderCrew app, under Settings > Integrations. A dry run and Shadow then call it. You cannot set the mark over MCP: ask the person, and tell them RudderCrew does not check it, so a marked tool that writes makes that change for real. Afterwards `mcp_listTools` shows `readOnlyMarked: true` and `refusal: null` for the tool, and `apiconnections_list` shows `read_only: true` and `tool_refusal: null`. Don't leave a refused tool bound: the Shadow period then measures an agent that decides on less than the one going Live.
 
 ## What a person says publicly: an enrichment, not a tool
 
