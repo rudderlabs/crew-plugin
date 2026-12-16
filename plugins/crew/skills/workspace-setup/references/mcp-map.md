@@ -64,7 +64,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 - `preview_tryEvent` is a synchronous dry run on one event, or on a list of up to 10 with one answer each. For several people or events, always one call with a list. It needs no webhook and no past decisions, and can time out on research-heavy Agents. With `followUpOf: <a delivered decision id>` in place of `event` it rehearses the Agent's next follow-up after that message (Live or Shadow), standing the follow-up gap later with the person's history as of then: the way to read follow-up guidance before going Live.
 - `preview_start` replays a draft against decisions the Agent already made, and `preview_get` reads the run; `preview_listRecent` lists recent runs.
-- Both cost money. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused) and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
+- Both cost money. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused, unless a person marked it read-only in the app: `agent-schema.md` → "Tools in Shadow and dry runs") and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
 
 ### Decisions
 
