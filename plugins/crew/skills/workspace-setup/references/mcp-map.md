@@ -41,6 +41,16 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 **The session's own tool list wins.** This map names every Crew tool by its full name, grouped by what it works on, with what each tool's description leaves out. Where the tools this session lists differ from it (one missing, renamed or new), the list is right and the map is behind: say so to the user, because it means a role or scope change or a product change. A tool's own description and refusals outrank the notes here too. A tool missing from the list usually means the role or token lacks its permission.
 
+### Tools not in your list
+
+`crew_searchTools`, `crew_runReadTool`, `crew_runWriteTool`, `crew_runDestructiveTool`
+
+- A sign-in that can change things may be listed only the most used tools; the rest of Crew's own tools are found, not listed. So a tool this map names but the list lacks may be one of those: search for it before telling the user their role lacks it, or that the map is behind.
+- `crew_searchTools` finds a tool that is not in your list. Give `query` a few words on what you want to do and it returns up to 5 matches, each with its description, its inputs and the run tool that runs it. Or give `areas` up to 3 area ids and it lists every unlisted tool of those areas, one line each and without inputs; search a tool's exact name to get them. It finds only Crew's own tools. The outside tools an Agent calls during a decision are `mcp_listTools`.
+- A run tool takes the exact tool `name` the search gave and its `arguments`, and answers exactly as that tool would, refusals included. A tool runs only through the run tool of its own kind; a tool of another kind is refused, and the answer names the right run tool. `crew_runReadTool` runs a tool that only reads. `crew_runWriteTool` runs a tool that creates or changes something. `crew_runDestructiveTool` runs a tool that deletes, overwrites, sends or publishes something.
+- A run tool changes nothing about when to ask first: ask as this map and the found tool's own description say. For `crew_runDestructiveTool`, get the person's yes to exactly that action before the call, every time.
+- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`, and keeps every tool it may use in its list.
+
 ### Agents
 
 `agent_bodySchema`, `agent_list`, `agent_get`, `agent_create`, `agent_update`, `agent_rename`, `agent_delete`, `agent_listVersions`, `agent_getVersion`, `agent_checkRestore`
