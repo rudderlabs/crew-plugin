@@ -30,8 +30,9 @@ step 2, not here.
 - **The Crew MCP**, connected to the user's own workspace. Its server name varies; its tools are
   `agent_create`, `webhooks_list` and the like. An "Agent setup" token covers every call here; a
   "People" token covers all but `webhooks_create`; an OAuth role needs `skills:write`, `users:read`,
-  `users:write`, `mcp:read`, `webhooks:read` and `webhooks:write`. A tool missing from the list means
-  the token lacks its permission.
+  `users:write`, `mcp:read`, `webhooks:read` and `webhooks:write`. If a tool is missing from the
+  list, look for it with `crew_searchTools` first; if search does not find it, the token lacks its
+  permission.
 - **In the workspace:** a HeyReach channel (`channels_list`). With none, the user connects their
   LinkedIn account as `linkedin-outreach` → "Connect LinkedIn, step by step" says (Crew then runs
   HeyReach and makes the campaigns). Three workspace features: the **HeyReach channel** with its
