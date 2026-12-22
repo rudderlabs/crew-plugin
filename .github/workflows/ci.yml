@@ -112,6 +112,34 @@ jobs:
           fi
           echo "version $base -> $head"
 
+  version-header:
+    name: plugin version header matches
+    # .mcp.json sends the plugin's version to Crew as a literal header value, so it has to be
+    # changed together with plugin.json's version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check .mcp.json sends plugin.json's version
+        run: |
+          manifest=plugins/crew/.claude-plugin/plugin.json
+          servers=plugins/crew/.mcp.json
+          version=$(jq -er .version "$manifest")
+          sent=$(jq -r '.mcpServers.crew.headers["X-Crew-Plugin-Version"] // "none"' "$servers")
+          if [[ "$sent" != "$version" ]]; then
+            echo "::error file=$servers::the X-Crew-Plugin-Version header is $sent, but plugin.json's version is $version. Set the header to $version."
+            exit 1
+          fi
+          echo "header and plugin.json both say $version"
+
   public-text:
     name: public text
     runs-on: ubuntu-latest
