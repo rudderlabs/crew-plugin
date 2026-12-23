@@ -2,10 +2,7 @@
   "mcpServers": {
     "crew": {
       "type": "http",
-      "url": "https://crew.rudderstack.com/mcp",
-      "headers": {
-        "X-Crew-Plugin-Version": "0.9.9"
-      }
+      "url": "https://crew.rudderstack.com/mcp"
     }
   }
 }
