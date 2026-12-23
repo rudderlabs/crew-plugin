@@ -55,16 +55,22 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 `draft_createForSkill`, `draft_createNew`, `draft_createFromSkill`, `draft_get`, `draft_getForSkill`, `draft_list`, `draft_save`, `draft_discard`, `draft_replaceFromVersion`, `draft_publish`, `draft_convertToStrategy`
 
 - The working copy of a published Agent. Saves are revision-checked.
-- `draft_publish` publishes a working copy onto an Agent that is Off or Shadow and never changes its runtime state; a Live Agent is refused, and a person publishes onto it in the app.
+- `draft_publish` publishes a working copy and never changes the Agent's runtime state. Onto a Live Agent it reaches real customers: `agent-schema.md` → "Runtime state, drafts and publishing" has the rule.
 - `draft_convertToStrategy` rewrites an Options Agent as a Decide-strategy working copy, with no model involved, and publishes nothing; it is refused where the workspace has no Decide strategies.
 
 ### Dry runs and replays
 
-`preview_tryEvent`, `preview_start`, `preview_get`, `preview_listRecent`
+`preview_tryEvent`, `preview_start`, `preview_get`, `preview_listRecent`, `preview_addCase`, `preview_removeCase`, `preview_editEvent`, `preview_resetEdits`, `preview_rerun`
 
 - `preview_tryEvent` is a synchronous dry run on one event, or on a list of up to 10 with one answer each. For several people or events, always one call with a list. It needs no webhook and no past decisions, and can time out on research-heavy Agents. With `followUpOf: <a delivered decision id>` in place of `event` it rehearses the Agent's next follow-up after that message (Live or Shadow), standing the follow-up gap later with the person's history as of then: the way to read follow-up guidance before going Live.
 - `preview_start` replays a draft against decisions the Agent already made, and `preview_get` reads the run; `preview_listRecent` lists recent runs.
-- Both cost money. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused) and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
+- Choose by what is being tested. A replay scenario is a past decision of the Agent, replayed as of the time it was made, on the published Agent and on the draft, and the run is kept. For an event that never happened, a person the Agent has not decided on, or an Agent that has never fired, use `preview_tryEvent`: it runs one version on an event you write, as of now, and keeps nothing.
+- A replay's scenarios can be changed. `preview_addCase` adds a past decision of this Agent as a scenario: find its id with `analytics_list`, and name the outcome there to find decisions that ended in no action. `preview_removeCase` removes one. `preview_editEvent` changes a scenario's event name, or sets and unsets its properties by dot path (`address.city`); properties it does not name keep their values, and the person, their profile and their earlier events cannot be changed. `preview_resetEdits` puts one scenario, or every edited one, back to the event as it was recorded.
+- Adding, editing and resetting run nothing. Call `preview_rerun` with the keys of the scenarios that changed, then read the run with `preview_get`. When a scenario's event was edited, say so with the answer and name the change: it describes an event that did not happen.
+- A replay tests the draft it was started with. After the draft changes, `preview_get` reports `draftStale`; call `preview_start` again with `fromRunId` set to that run, and the new run uses the same scenarios and edits. When it answers `reused: true`, a run for the new draft already existed and the scenarios it lacked were added to it: run only the keys in `carriedCaseKeys`.
+- Read the whole `preview_start` answer when `fromRunId` was set. `leftOut` lists scenarios that were not copied because the published Agent no longer listens for their event: name them to the person. `sampled: true` means none of the requested scenarios ran and the run holds the server's own sample: say so before reporting its results.
+- `preview_rerun` answers NOT_FOUND when any `caseKey` is not in the run, and runs nothing. Read the run again with `preview_get` for the current keys.
+- A dry run and a replay both cost money. A replay runs each scenario twice, once on the published version and once on the draft; before running more than five scenarios in one call, tell the user the count and wait for their yes. They run the Agent's read-only tools for real (a tool that does not declare itself read-only is refused, unless a person marked it read-only in the app: `agent-schema.md` → "Tools in Shadow and dry runs") and can fetch and cache enrichment results; only the send is suppressed, and no decision is stored.
 
 ### Decisions
 
@@ -115,13 +121,29 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crewdata_findCompanies`, `crewdata_findPeople`
 
-- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+- Search data Crew pays for, for companies and people to reach, where the workspace has Crew data search. Each answer states its `costUsd`: tell the user and keep a running total. A people search looks up email addresses only when called with `email`, which costs more for each person and takes longer: set it when the user asks for addresses, and read the tool's description for what comes back. Nothing is stored in Crew. To have an Agent work on someone found, add them to a [lead source](#lead-sources) where the workspace has Lead sources, or send an event about them to a webhook; `docs_ask` covers how. Both need `skills:write` or `users:write`.
+
+### Lead sources
+
+`leadsources_list`, `leadsources_get`, `leadsources_create`, `leadsources_update`, `leadsources_splitRule`, `leadsources_sample`, `leadsources_getSample`, `leadsources_importRows`, `leadsources_setSending`, `leadsources_listLeads`, `leadsources_listRuns`, `leadsources_listExclusions`, `leadsources_addExclusions`, `leadsources_removeExclusion`, `leadsources_listInclusions`, `leadsources_addInclusions`, `leadsources_removeInclusion`, `leadsources_runNow`, `leadsources_search`, `leadsources_actOnLeads`, `leadsources_listCompanies`, `leadsources_putBackCompanies`, `leadsources_approveRun`, `leadsources_closeRun`, and the lead gen templates `leadtemplates_list`, `leadtemplates_prepare`, `leadtemplates_draftMessages`, `leadtemplates_start`
+
+- A lead source is a list of people that reaches Agents as `Lead Found` events, one for each person: people you import, people found by a search, or a watch that keeps looking. It is a [workspace feature](../../../README.md#workspace-features). Where it is on, it is the way to give an Agent people found in another tool or with `crewdata_findPeople`: no webhook is needed.
+- **Tie the Agent to its source.** Its trigger is the event `Lead Found` with the condition `lead_source_id` = the source's `id`. The condition is required, one trigger for each source: without it the Agent cannot be published or turned on.
+- **`leadsources_setSending` starts the sending: ask first, every time.** Each lead is sent once. One sent while its Agent is in Shadow does not go again when the Agent is Live, and a Live Agent can write to real people. Before you ask, say how many leads wait, which Agents take them, and whether each is in Shadow or Live. To review drafts first, import a few people as a source of their own.
+- `leadsources_importRows` on a source with sending on sends: the people go to its Agents at once, once each, and a Live Agent can write to them. Read `sending` with `leadsources_get` first, and say how many you added and whether the Agent is in Shadow or Live. With sending off they wait.
+- **Make a watch with `draft: true`.** Without it, `leadsources_create` starts the watch at once, and a started watch reads paid data then and on each run of its schedule. Try the draft with `leadsources_sample`, show the user what was kept and set aside, say what it reads and how often, and start it with `leadsources_update` (`status: 'active'`) after their yes.
+- `leadsources_runNow`, `leadsources_search` and `leadsources_putBackCompanies` read paid data too: ask first. While sending is on, the people they find, and the ones `leadsources_actOnLeads` puts back, go to the source's Agents.
+- Changing the rule of a source that has started checks the people it found again, and the ones the new rule keeps wait unless the call has `newlyKept: 'send'`. Pausing or archiving a source stops its runs and its sending; an Agent goes on with the people it already has.
+- A template makes one source and one Shadow Agent from the company card: `leadtemplates_list`, `leadtemplates_prepare`, `leadsources_sample`, `leadtemplates_draftMessages`, `leadtemplates_start`, in that order. Have the user confirm the card before `leadtemplates_prepare`: it fills the template, and is not saved to workspace memory. `leadtemplates_start` starts a template's watch, which then reads paid data on its schedule: say what it reads and how often, and ask first. Leave sending off on a template's source: it turns on when that Agent goes Live, and the leads that wait go to it then. Say how many wait when you ask for that yes.
+- `leadsources_addInclusions` keeps a source to the companies it lists, by website domain. The first domain sets aside every unsent lead at a company not on it, and each later add or `leadsources_removeInclusion` moves unsent leads in or out: say how many before you ask. A people watch knows a company only from the email it finds, so it still pays for that look-up for everyone its rule keeps. `inclusionNoDomain` on `leadsources_update` says what happens to someone whose company stays unknown. With sending on, people a list change brings back wait for review instead of going to the Agent.
+- `leadsources_approveRun` lets a run that stopped at its spend limit go on. It needs an admin of the workspace, signed in: an access token is refused.
+- `leadsources_listLeads` needs `users:read`. The other reads need `skills:read`, and the writes `skills:write`.
 
 ### Calibrate
 
 `calibrate_eligibility`, `calibrate_start`, `calibrate_get`, `calibrate_getCard`, `calibrate_answer`, `calibrate_apply`, `calibrate_applyAnyway`, `calibrate_removeChange`, `calibrate_markKnownGap`, `calibrate_discard`, `calibrate_publish`, `calibrate_listRounds`, `calibrate_liveGate`
 
-- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow only. `calibrate_liveGate` says what would stop each action sending Live, for the person who takes the Agent Live.
+- The `calibrate` skill runs a Calibrate round by round; `calibrate_publish` publishes to Shadow, or to Live on the user's explicit yes. `calibrate_liveGate` says what would stop each action sending Live.
 
 ### Product docs
 
@@ -133,9 +155,9 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 ### Not over MCP
 
-By design: creating a workspace or inviting people, turning an Agent Live or publishing onto a Live one, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
+By design: creating a workspace or inviting people, writing workspace context, importing a catalog file or marking an identifier, connecting a channel, linking a RudderStack workspace, changing a workspace feature or the setting that lets assistants take Agents Live, and anything else that handles a credential. There is no ingest tool either, but `webhooks_create` returns a URL and token Claude can post events to (`events-catalog.md` → "Test events from Claude Code"). For the rest, produce the artifact and hand it to the user.
 
-**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is a person's decision in the app.
+**Shadow is the safe default for anything new.** A Shadow Agent decides on real events and records its drafts without sending, which is what you want while the drafts are being reviewed. Moving it Live is the user's decision: make the switch only on their explicit yes.
 
 ## Workspace features
 

@@ -76,7 +76,7 @@ file under `~/crew-lists/webhooks/` (step 6).
   key once: never repeat it.
 - HeyReach writes (lists, campaigns, starts) act on the team's real LinkedIn sender: show the plan
   and wait for a yes. Never enroll a lead or send from this skill; only a Live Agent does that.
-- Only a human: connect HeyReach, edit or revoke an existing webhook or its mapping, go Live. Creating
+- Only a human: connect HeyReach, edit or revoke an existing webhook or its mapping, decide to go Live. Creating
   a webhook with its mapping is the Crew MCP's `webhooks_create` (step 6). If that tool is missing
   (the Crew MCP token lacks `webhooks:write`), ask for an "Agent setup" token, or with the user's
   opt-in drive the UI: [references/browser-steps.md](references/browser-steps.md).
@@ -207,11 +207,12 @@ file under `~/crew-lists/webhooks/` (step 6).
 
     Send all leads if the user asks. Research runs live, so poll analytics about every 60 s for up to
     15 min (ten leads took about 3.5 minutes). Then re-run one journey on a lead the pass contacted,
-    and do linkedin-outreach step 8.
+    and offer linkedin-outreach step 8.
 
 ## Report
 
 Write `<launch>/report.md`: leads and search cost, HeyReach campaigns (ids, shapes, why),
 enrichment definitions and previews, Agent id and prompts, research table, Dry Run table, Shadow
 table (move, exact text, enrichment facts used, from `analytics_get`), journey table, and problems
-split into skill / product / data. Leave the Agent in Shadow; ask before Off.
+split into skill / product / data. Leave the Agent in Shadow unless the user
+said yes to Live; ask before Off.
