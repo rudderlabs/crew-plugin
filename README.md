@@ -1,6 +1,6 @@
 # Crew plugin for Claude
 
-[RudderCrew](https://crew.rudderstack.com) (Crew) decides, per person and on every event, what to do next and writes the message. This repo is Crew's plugin for Claude: one install connects Claude to your Crew workspace and adds the skills that set it up and build its Agents. Claude takes an Agent as far as Shadow, where it decides on real events and sends nothing, so your team reviews real decisions before anything reaches a customer.
+[RudderCrew](https://crew.rudderstack.com) (Crew) decides, per person or per account and on every event, what to do next and writes the message. This repo is Crew's plugin for Claude: one install connects Claude to your Crew workspace and adds the skills that set it up and build its Agents. Claude takes an Agent as far as Shadow, where it decides on real events and sends nothing, so your team reviews real decisions before anything reaches a customer.
 
 ## What you get
 
@@ -12,6 +12,7 @@
 | [`lead-scoring`](plugins/crew/skills/lead-scoring/SKILL.md)               | "Score our inbound leads and send the hot ones to sales"                       |
 | [`send-list`](plugins/crew/skills/send-list/SKILL.md)                     | "Send this list of trial users to our onboarding Agent"                        |
 | [`calibrate`](plugins/crew/skills/calibrate/SKILL.md)                     | "Review this Agent's last decisions with me"                                   |
+| [`suggest-edits`](plugins/crew/skills/suggest-edits/SKILL.md)             | "Suggest edits to this email before I approve it"                              |
 | [`expand-audience`](plugins/crew/skills/expand-audience/SKILL.md)         | "Find the right person at each of these companies and reach out"               |
 | [`linkedin-outreach`](plugins/crew/skills/linkedin-outreach/SKILL.md)     | "Turn this LinkedIn leads file into an outreach Agent"                         |
 | [`linkedin-campaign`](plugins/crew/skills/linkedin-campaign/SKILL.md)     | "Run a LinkedIn campaign for our launch"                                       |
@@ -97,7 +98,7 @@ The Crew MCP server is `https://crew.rudderstack.com/mcp` (Streamable HTTP, OAut
 
 ## Your first Agent
 
-After signing in, ask for the work in plain words, such as "build an Agent that welcomes new signups". The `workspace-setup` skill takes it in steps, and asks for your yes before it publishes a change, moves an Agent to Shadow, creates a webhook or sends events:
+After signing in, ask for the work in plain words, such as "build an Agent that welcomes new signups". The `workspace-setup` skill takes it in steps, and asks for your yes before it publishes a change, moves an Agent to Shadow or Live, creates a webhook or sends events:
 
 1. **Claude reads your workspace** and tells you what already exists, so nothing is created twice.
 2. **It creates the Agent Off.** An Off Agent decides nothing and sends nothing.
@@ -106,7 +107,7 @@ After signing in, ask for the work in plain words, such as "build an Agent that 
 5. **Optionally, Calibrate.** Once real trigger events have arrived, Claude replays about ten of them and you mark each decision right or wrong. With test events only, this comes after step 7.
 6. **It moves the Agent to Shadow,** after telling you how often the trigger fires. In Shadow the Agent decides on each new trigger event and sends nothing. Read the decisions on the Decisions page in the Crew app.
 7. **Without RudderStack, it sends test events from Claude Code,** now that the Agent is in Shadow. Crew decides only on events that arrive while an Agent is on and never replays earlier ones, so test events sent any sooner would leave the Decisions page empty.
-8. **You take it Live in the Crew app:** connect the channels the Agent sends on, then switch it Live. Claude never turns an Agent Live. Claude also hands you the workspace context to paste on the Context page; only a workspace admin can save it, and nothing waits on it.
+8. **You decide when it goes Live:** connect the channels the Agent sends on in the Crew app, then switch it Live there or tell Claude to. Claude takes an Agent Live only on your explicit yes, and a workspace can turn that off for assistants in Settings → MCP. Claude also hands you the workspace context to paste on the Context page; only a workspace admin can save it, and nothing waits on it.
 
 ## Update, try, remove
 

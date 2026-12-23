@@ -85,9 +85,13 @@ The chain from Decide to Act is: an **option** (`actId`) → an **act** → the 
 
 An agent's runtime state is one value on the agent row: **Off**, **Shadow** or **Live**. This section is the plugin's one statement of it; other skills link here.
 
-- `off` — not evaluating. `agent_create` always creates the agent Off, and an Off body is parsed leniently, so a half-built agent saves. Over MCP the server stores the created agent's mode as Shadow whatever the body says (the `neverLive` pin), so resuming it from the Agents list starts it in Shadow; going Live is a human step in the editor. Send `launchMode: "shadow"` anyway, so the body says what it will run as.
+- `off` — not evaluating. `agent_create` always creates the agent Off, and an Off body is parsed leniently, so a half-built agent saves. Over MCP the server stores the created agent's mode as Shadow whatever the body says (the `neverLive` pin), so resuming it from the Agents list starts it in Shadow, and going Live is always its own step. Send `launchMode: "shadow"` anyway, so the body says what it will run as.
 - `shadow` — decides on real events, every send suppressed, **Slack posts included**. Drafts are reviewed on the Decisions page, not in the Slack channel the action targets; tell the user so when the action is a Slack post for a human to review. Tools that don't classify as reads are refused too, so a Shadow decision can rest on less than a Live one would ([below](#tools-in-shadow-and-dry-runs)). Reached with `agent_update { skillId, version, status: "shadow" }`; that call carries no body.
-- `live` — decides and sends. Refused over MCP: a person turns an agent Live in the UI.
+- `live` — decides and sends for real. Claude takes an Agent Live only on the user's explicit yes to exactly that.
+  - **Ask first.** Show what the Agent will send, to whom and on which channel. A request to build, publish or test an Agent is not that yes.
+  - **Then** `agent_update { skillId, version, status: "live", expectedUpdatedAt }`, with the `updatedAt` from the `agent_get` you showed them: a version someone published since is refused instead of going Live. `calibrate_liveGate` with `of: "published"` says beforehand what would stop each action sending.
+  - **Publishing onto a Live Agent** (`draft_publish`, `calibrate_publish`) keeps it Live and sends the new content to real customers from its next decision. It needs its own yes, to the change you showed.
+  - **A workspace can keep both for people**, by turning off **Let AI assistants take Agents Live** in Settings → MCP. Both calls then answer `FORBIDDEN`: a person does it in the app. Never stop a Live Agent or move it to Shadow to get around that.
 
 The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. Publishing re-stamps both from the row, so a body you write can't change the runtime state. A draft body must carry `launchMode` `shadow` or `live`, never `off`.
 
@@ -95,7 +99,7 @@ The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. P
 
 **The working copy may be the user's.** A published Agent has one working copy, the one the app's editor shows, and `draft_save` replaces it whole; `draft_getForSkill` shows whether one exists. If the user is editing the Agent in the app, don't save to it: copy the Agent into a separate working copy with `draft_createFromSkill`, dry-run that copy by its `draftId`, and give the user the changed fields to paste. Never `draft_publish` the copy, which would make it a new Agent; `draft_discard` it when done.
 
-**Publishing over MCP.** `draft_publish` publishes a draft for an agent that isn't Live. After a publish, read the Agent back with `agent_get` and check that `body.version` went up before telling the user it is published: a refused call can look like a finished one.
+**Publishing over MCP.** `draft_publish` publishes a draft and never changes the runtime state; onto a Live agent it needs its own yes (the `live` rule above). After a publish, read the Agent back with `agent_get` and check that `body.version` went up before telling the user it is published: a refused call can look like a finished one.
 
 **`agent_create` stores the body it is given as the published version 1**, Off, as above. Two things to know when a body goes out as a fresh agent:
 
@@ -122,32 +126,34 @@ The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. P
 
 One gate sits in front of every tool call:
 
-| Mode                                                        | A tool runs when                                                                 |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Live                                                        | always                                                                           |
-| Shadow                                                      | its effect classifies as `read`                                                  |
-| Dry run (`preview_tryEvent`, replays, the editor's Dry Run) | its server declares `readOnlyHint: true` **and** its effect classifies as `read` |
+| Mode                                                        | A tool runs when                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Live                                                        | always                                                                            |
+| Shadow                                                      | its server declares `readOnlyHint: true`, or its effect classifies as `read`     |
+| Dry run (`preview_tryEvent`, replays, the editor's Dry Run) | its server declares `readOnlyHint: true`                                          |
 
-**How a tool is classified.** Crew reads the tool's name, its description and the server's annotations, and keeps the most severe reading:
+**`readOnlyHint: true` is taken as it stands.** Crew does not weigh the tool's name or description against it, so a declared read-only tool runs whatever words its description uses. The one exception: a tool its server declares both `readOnlyHint: true` and `destructiveHint: true` is refused.
 
-- A write verb anywhere in the name or the description (`add`, `create`, `send`, `set`, `update` and more) makes it a write, even when the server says `readOnlyHint: true`.
+**A tool with no `readOnlyHint: true` is classified** from its name, its description and the server's other annotations, keeping the most severe reading:
+
+- A write verb anywhere in the name or the description (`add`, `create`, `send`, `set`, `update` and more) makes it a write.
 - A destructive verb (`delete`, `remove` and more), or `destructiveHint: true`, makes it destructive.
-- A name and description with no verb the classifier knows give `unknown`, even with `readOnlyHint: true`, and `unknown` is refused. A read verb (`get`, `list`, `search`, `fetch` and more) is what makes a tool a read.
+- A name and description with no verb the classifier knows give `unknown`, and `unknown` is refused. A read verb (`get`, `list`, `search`, `fetch` and more) is what makes a tool a read.
 
-The two tools from that agent:
+The two tools from that agent. The first was refused at the time, for the word "Set" in its description; a declared read-only tool no longer is:
 
-| Tool                                                             | Server says                                  | Classified                                                                        | In Shadow |
-| ---------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------- | --------- |
-| `Twitter_MCP__get_user_last_tweets`                              | `readOnlyHint: true`                         | write: its description says "Set includeReplies=true…", and `set` is a write verb | refused   |
-| `Apify_Linkedin_Integration__harvestapi--linkedin-profile-posts` | `destructiveHint: true` (Apify's annotation) | destructive                                                                       | refused   |
+| Tool                                                             | Server says                                  | Result                                                         |
+| ---------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------- |
+| `Twitter_MCP__get_user_last_tweets`                              | `readOnlyHint: true`                         | runs in Shadow and dry runs, whatever its description says     |
+| `Apify_Linkedin_Integration__harvestapi--linkedin-profile-posts` | `destructiveHint: true` (Apify's annotation) | destructive: refused until a person marks it read-only         |
 
 **The refusal is quiet.** The model reads "Error: tool <name> was not run because this is a shadow run…" and carries on with what it has. The decision lands, usually with a signal that couldn't find what the tool would have returned. Nothing on the Agent page shows it. And the UI tool picker's **Select read-only** looks only at the server's `readOnlyHint` and `destructiveHint`, so it selects `get_user_last_tweets` along with the real reads.
 
 **Check, don't assume.** This rule is being worked on, so verify each agent rather than trusting a list:
 
-1. **Before building:** `mcp_listTools`, and read each bound tool's `enrichmentReadAllowed`. It is the dry-run gate's own answer. `true` means the tool runs in a dry run and in Shadow. `false` means a dry run refuses it and Shadow may too; both tools above were `false`.
+1. **Before building:** `mcp_listTools`, and read each bound tool's `enrichmentReadAllowed`. It is the dry-run gate's own answer. `true` means the tool runs in a dry run and in Shadow. `false` means a dry run refuses it and Shadow may too; the Apify tool above is `false`.
 2. **After the first Shadow decision:** `analytics_getExecution {decisionId}`. Every entry in `calls[]` should be `ok: true`. A refused call has `ok: false` and an `errorText` containing "was not run because this is a shadow run".
-3. **When a tool is refused,** get the fact another way, usually a research enrichment ([next section](#what-a-person-says-publicly-an-enrichment-not-a-tool)), or drop the tool. Don't leave a refused tool bound: the Shadow period then measures an agent that decides on less than the one going Live.
+3. **When a tool is refused,** get the fact another way, usually a research enrichment ([next section](#what-a-person-says-publicly-an-enrichment-not-a-tool)), or drop the tool. If the tool only reads and the refusal is wrong (an API connection that searches with a POST, an MCP tool whose server does not declare it read-only), a person can mark it **Read-only** on its connection in the RudderCrew app, under Settings > Integrations. A dry run and Shadow then call it. You cannot set the mark over MCP: ask the person, and tell them RudderCrew does not check it, so a marked tool that writes makes that change for real. Afterwards `mcp_listTools` shows `readOnlyMarked: true` and `refusal: null` for the tool, and `apiconnections_list` shows `read_only: true` and `tool_refusal: null`. Don't leave a refused tool bound: the Shadow period then measures an agent that decides on less than the one going Live.
 
 ## What a person says publicly: an enrichment, not a tool
 

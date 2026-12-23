@@ -7,8 +7,8 @@ over the body just saved and hands its findings to Claude as context. It never
 blocks: a draft may be half-built, and check_body.py can lag the newest body
 shapes.
 
-Nothing here guards the runtime state: the server never takes an Agent Live
-over MCP (workspace-setup's references/agent-schema.md, "Runtime state").
+Nothing here guards the runtime state: no body write changes it, and going Live
+is its own call (workspace-setup's references/agent-schema.md, "Runtime state").
 
 A failure inside this check lets the call through and says why on stderr.
 Standard library only.
@@ -22,8 +22,16 @@ SKILL_SCRIPTS = ("skills", "workspace-setup", "scripts")
 
 
 def body_of(event):
-    body = (event.get("tool_input") or {}).get("body")
-    return body if isinstance(body, dict) else None
+    """The body just written. agent_create and draft_createNew take the Agent's subject beside the
+    body, so it is carried onto a body that does not state one: check_body.py reads it there."""
+    tool_input = event.get("tool_input") or {}
+    body = tool_input.get("body")
+    if not isinstance(body, dict):
+        return None
+    subject = tool_input.get("subject")
+    if isinstance(subject, str) and "subject" not in body:
+        body = dict(body, subject=subject)
+    return body
 
 
 def report_checks(event):

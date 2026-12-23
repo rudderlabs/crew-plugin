@@ -88,7 +88,7 @@ A RudderStack-format webhook answers these with a 400 and keeps nothing. This li
 - **An event name with any character other than letters, digits, spaces and `_ : . / -`** (parentheses, `&`, `'`, emoji, a newline), or longer than 512 characters.
 - **A `userId` or `anonymousId` that is a number.** Send it as text.
 - **An `originalTimestamp` with no time zone.** `2026-11-04T09:00:00` is refused; `2026-11-04T09:00:00Z` and `+01:00` are accepted (an offset is converted to UTC).
-- **No `messageId`**, or neither a `userId` nor an `anonymousId`.
+- **No `messageId`**, or neither a `userId` nor an `anonymousId`. An account-only event, one whose name has an `about: "account"` rule, is the exception: it needs no `messageId` and no user id (`account-agents.md` → "What an account event does").
 
 A `group` or `alias` call with no `event` is not refused but ignored (`202 ignored`); account facts belong on a track event (`account-agents.md`).
 

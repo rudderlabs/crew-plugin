@@ -1,6 +1,6 @@
 ---
 name: linkedin-outreach
-description: Turn a list of LinkedIn leads into one Crew Agent that works each person toward an outcome over LinkedIn through HeyReach, choosing its next move (connect, message, reply or wait) from everything that has happened with them. Checks the setup, builds and dry-runs the Agent over the Crew MCP, runs it in Shadow on real leads, sends the list, and hands the Live switch to a human. Use whenever someone already has the people (from analysis, a CSV, a CRM export, their own LinkedIn connections or warm contacts) and wants personalised LinkedIn outreach with Crew and HeyReach, even when they call it lead generation. It needs no lead search, treg or jq.
+description: Turn a list of LinkedIn leads into one Crew Agent that works each person toward an outcome over LinkedIn through HeyReach, choosing its next move (connect, message, reply or wait) from everything that has happened with them. Checks the setup, builds and dry-runs the Agent over the Crew MCP, runs it in Shadow on real leads, sends the list, and takes it Live only on the user's explicit yes. Use whenever someone already has the people (from analysis, a CSV, a CRM export, their own LinkedIn connections or warm contacts) and wants personalised LinkedIn outreach with Crew and HeyReach, even when they call it lead generation. It needs no lead search, treg or jq.
 compatibility: Needs the Crew MCP server connected to the user's workspace (agent, draft, preview, analytics, channels, webhooks tools), a Crew workspace with a HeyReach channel (a workspace feature: the plugin README's Workspace features table), a shell, Python 3 from the step that first sends the list (checked then, not before), and the sibling skill send-list, whose scripts/send_leads.py sends the leads (run it by absolute path).
 ---
 
@@ -29,7 +29,7 @@ Ask the user; never work around them. Each hands over a credential or starts rea
 - Connect LinkedIn in the Crew app. You walk them through it ("Connect LinkedIn, step by step" below). It hands Crew their LinkedIn session and their acceptance of the risk, since LinkedIn does not allow automation, so it is never done over MCP or through you. A team with its own HeyReach connects it with the **API key** method instead. Crew registers HeyReach's webhooks either way.
 - Edit, revoke or reveal the credentials of an existing webhook; the Crew MCP leaves these out on purpose.
 - Ask RudderStack for a workspace feature the workspace lacks: the **LinkedIn account** method, when the Channels page doesn't offer it (the table below), and **Profile enrichment** for the optional enrichment in step 4. The Crew MCP cannot read either switch, so never tell the user one is off on a guess. [Workspace features](../../README.md#workspace-features) says who changes them and how to tell. Add any MCP or API connection an enrichment uses.
-- Switch the Agent Live. `agent_update` refuses `live` on purpose.
+- Decide that the Agent goes Live. You make the switch only on their explicit yes ([the rule](../workspace-setup/references/agent-schema.md#runtime-state-drafts-and-publishing)).
 
 ### Connect LinkedIn, step by step
 
@@ -71,6 +71,7 @@ Then check it yourself, as above. A workspace has one LinkedIn account, and a Li
    **Anything in the event can end up in the message.** Keep scores, priority, status, private notes, mutual connections and the reason they were picked out of the copy: in tests the model repeated a lead's "reason" even when told not to. Put in only what is fine to say to them.
 2. **The launch:** a short name (`ABC`), one sentence on the offer, the rule for who fits, and the facts a reply may state (what it does, price, integrations). The Agent may state no other product fact: in tests a reply implied an integration nobody gave it.
 3. **The outcome:** what the conversation is for (a demo, a trial), and the event that says it happened, such as `ABC Demo Booked`, if the workspace has one. It becomes the Agent's success event. No such event: drop `successEvent`.
+   **How a demo request is answered** fills `<DEMO_REPLY>` in the Reply prompt. Use the booking link when the product pages have one, without asking: `reply warmly and point them to <URL> to pick a time`. Only with no link on the pages, ask once whether someone will send times. With a yes: `reply warmly that a teammate will send a few times that work`. With a no, the user gives the link. Never promise times that nobody sends: the Agent cannot book anything.
 4. **Other signals, optional:** product events the workspace already sends that say something about interest, such as `Pricing Page Viewed` or `ABC Trial Started` (`catalog_list` shows them). Each becomes another trigger; the Agent decides whether it calls for a move.
 5. **The event name:** what happened to the person, such as `ABC Launch Lead`, not a command such as `add_leads`. It is how the Agent's trigger finds the lead.
 
@@ -168,13 +169,13 @@ Now dry-run the journey on one lead the Shadow pass contacted, every event below
 
 Shadow sends nothing, so HeyReach reports nothing about a Shadow decision itself. To hear real accepts and replies in Shadow, a team with its own HeyReach can run the same leads through a campaign it controls (a managed channel has no such campaign): Crew matches each accept and reply to the lead by profile URL and the Shadow Agent decides on it. Such an event reaches Shadow Agents only, never a Live one. A lead Crew never received stays invisible.
 
-## 8. Hand Live to a human
+## 8. Go Live, on the user's yes
 
-Tell the user to do these, in order:
+Go through these with the user, in order:
 
-1. Open the Agent in Crew. On each campaign action, check the campaign card: running, variable found.
+1. Have them open the Agent in Crew and, on each campaign action, check the campaign card: running, variable found.
 2. Check "needs approval" is on for every action (step 5 set it): each Live message waits on the Decisions page for a person's OK. Turn it off per action later, once that action's messages are trusted.
-3. Switch the Agent Live.
+3. Show what it will send and to whom, and get an explicit yes to going Live. Then switch it with `agent_update`, or they switch it in the editor where the workspace keeps Live for people.
 4. Send the leads again with `--pass live` and the same `--key` as before. **Going Live does not send what Shadow decided.** Live acts only on new events, and a resend with the same message id is ignored; the new pass name gives every event a new id.
 
 ## After launch
