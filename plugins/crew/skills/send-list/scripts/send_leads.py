@@ -303,6 +303,22 @@ def read_env(path):
     return values
 
 
+# A webhook that answers 429 took nothing and says when to send again. The
+# script waits that long and sends the same event again, up to this many times
+# for one event, so a list longer than the webhook takes in a minute goes out
+# slower instead of losing the rows past the limit.
+RATE_LIMIT_RETRIES = 5
+LONGEST_WAIT_SECONDS = 60
+
+
+def retry_after(err):
+    """Seconds a 429 asks for: its Retry-After, kept between 1 and a minute, or a minute without one."""
+    try:
+        return min(max(int(err.headers.get("Retry-After", "")), 1), LONGEST_WAIT_SECONDS)
+    except (AttributeError, TypeError, ValueError):
+        return LONGEST_WAIT_SECONDS
+
+
 def post(url, token, body):
     if not destination(url):
         return False, "refused: the URL must be https (plain http only to this machine)"
@@ -310,7 +326,9 @@ def post(url, token, body):
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers=headers)
-    for attempt in (1, 2):
+    waits = 0
+    attempt = 1
+    while attempt <= 2:
         try:
             with OPEN(request, timeout=15) as response:
                 # A 2xx alone is not proof the event was taken: a wrong Crew URL lands on the server's
@@ -321,11 +339,18 @@ def post(url, token, body):
                     return True, str(response.status)
                 return False, f"{response.status} {kind}, not a webhook answer: check the URL"
         except urllib.error.HTTPError as err:
+            if err.code == 429 and waits < RATE_LIMIT_RETRIES:
+                waits += 1
+                seconds = retry_after(err)
+                print(f"the webhook asked to slow down: waiting {seconds}s", flush=True)
+                time.sleep(seconds)
+                continue
             if err.code < 500 or attempt == 2:
                 return False, f"HTTP {err.code}"
         except urllib.error.URLError as err:
             if attempt == 2:
                 return False, str(err.reason)
+        attempt += 1
         time.sleep(2)
     return False, "unreachable"
 
