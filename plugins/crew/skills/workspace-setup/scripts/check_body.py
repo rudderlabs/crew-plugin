@@ -48,8 +48,8 @@ import json
 import re
 import sys
 
-WORDS_CHANNEL_TYPES = {"customerio", "clevertap", "twilio", "braze", "heyreach", "email", "slack"}
-WORDS_MEDIA = {"email", "slack", "clevertap", "twilio", "braze", "heyreach"}
+WORDS_CHANNEL_TYPES = {"customerio", "clevertap", "twilio", "braze", "heyreach", "email", "slack", "iterable"}
+WORDS_MEDIA = {"email", "slack", "clevertap", "twilio", "braze", "heyreach", "iterable"}
 THIN_INSTRUCTIONS = 150  # characters; below this the writer falls back to its defaults
 # Mirrors the writer's rule for a static outputFields list: these names are plain text, and every
 # other name is HTML.
@@ -103,6 +103,16 @@ def fixed_clevertap_campaign(action):
         return False
     keys = action.get("cleverTapKeys") or []
     return not any((k.get("source") or {}).get("kind") == "authored" for k in keys)
+
+
+def no_agent_iterable_row(action):
+    """Mirror channelTypeNeedsMessageInstructions: an Iterable action needs instructions only
+    when the Agent writes one of its named rows (a campaign's placeholders, else its fields)."""
+    block = action.get("iterable")
+    if not isinstance(block, dict):
+        return False
+    rows = block.get("placeholders" if block.get("kind") == "send_campaign" else "fields") or []
+    return not any((r.get("value") or {}).get("kind") == "agent" and r.get("name") for r in rows)
 
 
 def structure_line(text):
@@ -202,7 +212,7 @@ def check(body):
         pt = match.get("payloadTemplate")
         prompt = pt.get("prompt", "") if isinstance(pt, dict) else ""
         if not prompt.strip():
-            if fixed_clevertap_campaign(match):
+            if fixed_clevertap_campaign(match) or no_agent_iterable_row(match):
                 pass  # every key resolves from traits, events or fixed values
             elif writes_words:
                 errors.append(f"{label}: no message instructions (availableActions[].payloadTemplate.prompt). "
