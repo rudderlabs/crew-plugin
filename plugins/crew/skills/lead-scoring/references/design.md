@@ -97,9 +97,11 @@ Each was checked against how Crew works; recheck before relying on one that matt
 - **Company facts belong in an enrichment, not in `research_account`.** `research_account` runs only
   at Act time, after the tier is chosen, and the decider never sees it. A profile enrichment is
   prepared before Observe and Decide.
-- **Enrichments are per person.** Results are cached per person for the definition's TTL (default
-  90 days) and refreshed when their inputs change. Two people at one company are researched twice,
-  and nothing rolls several people up into one account score; group calls are dropped.
+- **The Fit enrichment is per person.** Results are cached per person for the definition's TTL
+  (default 90 days) and refreshed when their inputs change, so two people at one company are
+  researched twice. Where Accounts is on, an enrichment about the account researches the company once
+  ([MCP map](../../workspace-setup/references/mcp-map.md#people-enrichments-and-accounts)). Nothing
+  rolls several people up into one account score; group calls are dropped.
 - **Research values grade "likely" at best.** A research output the evidence does not support is
   dropped, and an "uncertain" value is one the model is told not to rely on. Provider (API or MCP)
   values grade "reported".

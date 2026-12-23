@@ -43,8 +43,10 @@ Show the user two previews of each. An empty person result is correct when nothi
 - **Person research is mostly empty.** Built-in web search cannot read LinkedIn posts; it found
   people with press or podcast coverage (2 of 5). A LinkedIn-posts tool connected to Crew as an
   outbound MCP (with `enrichmentReadAllowed`) would fill it.
-- **Company research runs per person**, not per company: two people at one company got different
-  facts and paid twice.
+- **This company research runs per person**, not per company: two people at one company got different
+  facts and paid twice. Where Accounts is on and the leads' accounts have a domain, an enrichment
+  about the account runs once per company
+  ([MCP map](../../workspace-setup/references/mcp-map.md#people-enrichments-and-accounts)).
 - **The date window leaks**: the model still returned an item from the year before and a routine blog
   page as the "recent item". The Agent's copy rules filter those out; keep them.
 - **Dates can be invented** (an interview dated a month in the future). Never let the Agent quote a date.
