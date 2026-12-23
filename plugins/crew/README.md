@@ -43,7 +43,7 @@ A play and a channel combine at use time: a play hands the people it picks to a 
 
 ## Workspace features
 
-Some of what the skills use is a feature switched per workspace. The RudderStack team changes them; no one in the workspace can, in the app or over MCP. None is needed for an Agent deciding in Shadow. When a skill needs one that is off, it names the feature, tells the user to ask their RudderStack contact, and carries on with what works. Never look for a way around one. A feature a skill cannot read over MCP is never reported as off on a guess, default or not: the skill tells the user how to check it, as the table's last column says, and asks for the feature only when that check shows it is missing.
+Some of what the skills use is a feature switched per workspace. The RudderStack team changes them; no one in the workspace can, in the app or over MCP. None is needed for an Agent deciding in Shadow, as long as its body uses nothing the workspace has closed ([below](#a-workspace-that-starts-with-fewer-features)). When a skill needs one that is off, it names the feature, tells the user to ask their RudderStack contact, and carries on with what works. Never look for a way around one. A feature a skill cannot read over MCP is never reported as off on a guess, default or not: the skill tells the user how to check it, as the table's last column says, and asks for the feature only when that check shows it is missing.
 
 | Feature                                                                                                                                   | Flag                      | Default | How a skill can tell                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,6 +60,17 @@ Some of what the skills use is a feature switched per workspace. The RudderStack
 | **Crew's own RudderStack link**: webhooks wired through a RudderStack instance Crew runs for the workspace                                | `rudderstack-integration` | off     | A webhook in `webhooks_list`, or the `webhooks_create` answer, carries a `rudderstack` block with a `wiringStatus`                                                                                       |
 | **Learning**: proposals that improve an Agent from its outcomes. Needs Crew's own RudderStack link too                                    | `learning`                | off     | Not readable over MCP                                                                                                                                                                                    |
 | **Warehouse facts**: workspace facts explored from the warehouse Crew's RudderStack link feeds                                            | `world-model`             | off     | Not readable over MCP                                                                                                                                                                                    |
+
+### A workspace that starts with fewer features
+
+A new workspace can start with part of the product closed, whatever the table above says, until the RudderStack team opens it after a call with the user. The Crew app still shows a closed feature, with a lock icon; clicking it opens a dialog about booking that call. Closed until then:
+
+- **Custom MCP tools and API connections**, for Agents and for enrichments. `mcp_listTools` lists only the built-in tools. An enrichment can still be research with the built-in web tools, or a lookup.
+- **The `webhook` channel**, the one that posts a decision to a URL. The app shows the Webhook channel type with the lock. A webhook channel made before the lock stays in `channels_list`, so finding one there does not mean the feature is open. Incoming webhooks are not affected.
+- **Calibrate.** `calibrate_eligibility` answers `calibrate: "feature_locked"`.
+- **Learning and Warehouse facts.**
+
+No read tool lists what is closed. A skill learns it from the lock the user sees in the app, or from the refusal: a tool answers `FORBIDDEN` with `code: FEATURE_LOCKED` and a `feature` line naming what is closed. A write that would leave an Agent in Shadow or Live while its body uses a closed tool or channel is refused the same way, so take that tool or action out of the body, or leave the Agent Off. The one exception is moving a Live Agent down to Shadow without changing its body: a closed feature never blocks that, nor turning an Agent Off. Handle it as a feature that is off: name what is closed, tell the user it opens after a call with the RudderStack team, which they can ask for by clicking the locked feature in the app or through their RudderStack contact, and carry on with what works.
 
 ## Adding a skill
 

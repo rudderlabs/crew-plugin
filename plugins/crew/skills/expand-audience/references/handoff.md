@@ -6,6 +6,8 @@ Expand decides about a company. Outreach decides about a person. The step betwee
 
 ## 1. The loopback webhook
 
+**First, check that the workspace can use a webhook channel.** The hand-off needs one (§ 2), and some workspaces start with it closed ([a workspace that starts with fewer features](../../../README.md#a-workspace-that-starts-with-fewer-features)). No tool reads this, so before creating anything ask the user to open Settings → Channels, start adding a channel and look at the Webhook type. With a lock icon on it, the hand-off cannot run, even through a webhook channel the workspace already has: say that it opens after a call with the RudderStack team, which clicking the locked type asks for, and stop here.
+
 Create it with `webhooks_create` (needs `webhooks:write`), with the user's yes, since a webhook cannot be removed over MCP. Before that, look for one named `Crew loopback` in `webhooks_list` and compare its mapping to the one below: reuse it only when the paths match, because a loopback with another mapping mints nobody, or the wrong person, and nothing says so, and only when its file `~/crew-lists/webhooks/<webhookId>.env` is on this machine: the token is answered once, at creation, and can be read again neither over MCP nor in the app, and the step 7 replay posts with it. A loopback whose file is missing is of no use here, so with the user's yes create a new one, and the user points the channel at it (§ 2). Read `<PROFILE_IDENTIFIER>` from the HeyReach channel's `settings.profile_url_identifier` in `channels_list` (usually `linkedin_url`): HeyReach sends to the identifier named there, so a mapping that names another one sends to nobody.
 
 ```json
