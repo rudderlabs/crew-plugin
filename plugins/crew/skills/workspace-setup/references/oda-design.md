@@ -98,7 +98,7 @@ Each field has one reader and one job. A rule written in two places drifts, and 
 | `actionPolicies[].eligibility`                                     | People                                   | A description for people; put channel rules in priority guidance                                                                      | Conditions or channel rules                                                                                                |
 | `goal`                                                             | People, not the models that decide       | What the Agent is for                                                                                                                 | Rules                                                                                                                      |
 | Message instructions (`availableActions[].payloadTemplate.prompt`) | The writer                               | How each message is written; products as the catalogue words them; fields, shapes, avoid list                                         | Which item, product or message to choose                                                                                   |
-| `brandVoice`                                                       | The writer; the judge as advice          | Tone and banned words                                                                                                                 | Message-specific rules                                                                                                     |
+| `brandVoice`                                                       | The writer; the judge as advice; the quality check, where on | Tone and banned words                                                                                                                 | Message-specific rules                                                                                                     |
 
 The option list order is the priority order: Decide picks the first option whose condition holds, unless the priority guidance says otherwise. Before the first dry run, have a second reader (a person, or another model) check the body against this table.
 
@@ -111,7 +111,7 @@ Actions carry the channel and the message generation. **Every action that produc
 - **The ideal message, described**, with the shapes to aim for and avoid.
 - **Hard content limits** — length, and prohibited content. In regulated contexts be explicit and exhaustive here.
 
-Voice that applies to every action goes in the agent's `brandVoice`. The harness adds almost no style of its own and the judge doesn't block on style, so these two fields decide whether drafts read as written by a person. `act-writing.md` has the shape, a default list of AI tells to ban, and a worked correction.
+Voice that applies to every action goes in the agent's `brandVoice`. The harness adds almost no style of its own, the judge doesn't block on style, and the quality check (where on) holds a message only to what these fields say, so these two fields decide whether drafts read as written by a person. `act-writing.md` has the shape, a default list of AI tells to ban, and a worked correction.
 
 **Cadence belongs in the follow-up configuration**, not in a signal and not in the action prompt: how many touches, the gap between them, the window they must fit inside. Match the window to the real-world window the use case operates in.
 
