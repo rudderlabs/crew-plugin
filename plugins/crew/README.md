@@ -70,11 +70,28 @@ One PR under `plugins/crew/skills/<name>/`. Before it merges:
 2. **A description that triggers.** Use the words a user would say, including the customer-name-only ask ("make an agent for Acme"). Frontmatter uses only the Agent Skills keys (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`); claude.ai refuses any other.
 3. **Link the foundation, never copy it.** Point at `workspace-setup` for the schema, message writing and `check_body.py`.
 4. **State a product fact once, and prefer the live source.** Each fact has one home, and every other file links to it: tools in `workspace-setup/references/mcp-map.md` by full name, feature defaults and who changes them in [Workspace features](#workspace-features), body rules and an Agent's runtime state in `workspace-setup/references/agent-schema.md`, the event-name and ingest rules in `workspace-setup/references/events-catalog.md`. Where Claude can read a fact live (`agent_bodySchema`, its own tool list, a tool's description or refusal), say where to read it instead of copying it. A copied fact drifts the day the product changes.
-5. **Any workspace, any machine.** No local paths, hosts or workspace ids; check the prerequisites (token scope, features, channels) first.
-6. **Human-only steps stay human.** Credentials and workspace features go to a person. Going Live is the user's decision: a skill takes an Agent Live only on their explicit yes to exactly that.
-7. **Scripts are Python 3 standard library**, run by absolute path, and exit non-zero on a problem. One script per job: a skill that needs another skill's script runs it from that skill's folder rather than keeping a copy.
-8. **Every rule names its evidence**: the run that showed it, described generically ("in an onboarding-email Agent, the first dry run…"). Customers read every file here, so no customer or prospect names, workspace names, internal paths, PR numbers or dates. The repository is public, so the same holds for commit messages, pull-request titles and descriptions, and review replies, and none of them says where a change came from (a call, a demo, watching someone set up): the root `CLAUDE.md` → "Public text" has the whole rule.
-9. **Evals** under `evals/` for new skills: `claude plugin eval plugins/crew` runs each case with and without the plugin.
-10. **`claude plugin validate plugins/crew` passes**, and the PR bumps `version` in `.claude-plugin/plugin.json`. Validate fails on a broken `plugin.json` or `hooks.json` but only warns on an empty `SKILL.md` and doesn't check that a hook's script exists, so it does not stand in for items 1 to 9.
+5. **Name the run tool of a Crew tool that is not listed.** Crew lists only its most used tools; a skill that uses another one follows [Crew tools that are not listed](#crew-tools-that-are-not-listed).
+6. **Any workspace, any machine.** No local paths, hosts or workspace ids; check the prerequisites (token scope, features, channels) first.
+7. **Human-only steps stay human.** Credentials and workspace features go to a person. Going Live is the user's decision: a skill takes an Agent Live only on their explicit yes to exactly that.
+8. **Scripts are Python 3 standard library**, run by absolute path, and exit non-zero on a problem. One script per job: a skill that needs another skill's script runs it from that skill's folder rather than keeping a copy.
+9. **Every rule names its evidence**: the run that showed it, described generically ("in an onboarding-email Agent, the first dry run…"). Customers read every file here, so no customer or prospect names, workspace names, internal paths, PR numbers or dates. The repository is public, so the same holds for commit messages, pull-request titles and descriptions, and review replies, and none of them says where a change came from (a call, a demo, watching someone set up): the root `CLAUDE.md` → "Public text" has the whole rule.
+10. **Evals** under `evals/` for new skills: `claude plugin eval plugins/crew` runs each case with and without the plugin.
+11. **`claude plugin validate plugins/crew` passes**, and the PR bumps `version` in `.claude-plugin/plugin.json`. Validate fails on a broken `plugin.json` or `hooks.json` but only warns on an empty `SKILL.md` and doesn't check that a hook's script exists, so it does not stand in for items 1 to 10.
 
 Internal tooling that customers should never see (demo prep, for example) stays a plain skill outside this plugin.
+
+### Crew tools that are not listed
+
+Crew lists only its most used tools. The others are found with `crew_searchTools` and run through a run tool. A tool is one of these when it is missing from Claude's own tool list and the search finds it; the answer names its run tool.
+
+- **Carry this rule near the top of the skill**, word for word:
+
+  > Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
+- **Name the tool and its run tool on the same line**, in one of three ways:
+  - Inputs not in the skill, at the first use in each file: "Search `calibrate_apply` with `crew_searchTools`, then run it through `crew_runWriteTool`." Later uses name only the run tool.
+  - Inputs in the skill: "Run `webhooks_create` through `crew_runWriteTool` with `{"name": "Lists", "format": "rudderstack"}`." Give the full inputs, never shortened with "…".
+  - Only a mention: "`accounts_get` (through `crew_runReadTool`) shows the row's columns."
+- **Use the run tool the search answer names**: `crew_runReadTool`, `crew_runWriteTool` or `crew_runDestructiveTool`. A destructive one always comes after the person's yes: "With the user's yes, search `draft_discard` with `crew_searchTools`, then run it through `crew_runDestructiveTool`."
+- **A missing tool is not a missing permission.** Say the permission is missing only when `crew_searchTools` does not find the tool either.
+- **Name the permission a step needs** (`webhooks:write`), not the role that has it today.
