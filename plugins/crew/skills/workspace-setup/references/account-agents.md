@@ -10,6 +10,7 @@ An Agent that should decide once per customer account, such as a health tier per
 - [Which path](#which-path)
 - [Design that holds on both paths](#design-that-holds-on-both-paths)
 - [The account event rule](#the-account-event-rule)
+- [Companies from HubSpot](#companies-from-hubspot)
 - [What an account event does](#what-an-account-event-does)
 - [The account Agent's body](#the-account-agents-body)
 - [Start with a dry run](#start-with-a-dry-run)
@@ -48,7 +49,7 @@ Never save a rule to find out: create the Agent first. A rule saved for an accou
 
 ## The account event rule
 
-A rule says: an event with this name is about an account, and this is where its id is. `accounts_listEventRules` reads the workspace's rules, `accounts_saveEventRule` creates or replaces one, and `accounts_deleteEventRule` removes one. The two writes need `webhooks:write` (`mcp-map.md` → "Signing in and permissions"). An account Agent only ever receives an event whose name has a rule.
+A rule says: an event with this name is about an account, and this is where its id is. `accounts_listEventRules` reads the workspace's rules, `accounts_saveEventRule` creates or replaces one, and `accounts_deleteEventRule` removes one. The two writes need `webhooks:write` (`mcp-map.md` → "Signing in and permissions"). An account Agent only ever receives an event whose name has a rule, or one of the three events of [companies read from HubSpot](#companies-from-hubspot).
 
 | Field        | Holds                                                                                                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,6 +81,18 @@ A refused kind answers `ACCOUNT_KEY_KIND_INVALID` with the field in `data.path`.
 - Saving with an `id` replaces the whole rule: an optional field left out is cleared.
 - Deleting a rule makes events of that name person events again. Accounts, their facts and the decisions already made stay.
 - A rule stays in force while account decisions is off: its account-only events are then ignored (`202`, `ignored`, reason `account_decisions_off`), never handed to person Agents. Delete the rule to send them to person Agents again.
+
+## Companies from HubSpot
+
+Where Crew reads the workspace's HubSpot companies (`mcp-map.md` → "HubSpot companies" has the tools and the order), an account Agent triggers on three events that need no rule. `accounts_listEventRules` names them in `sourceEventNames`.
+
+| Event               | Arrives                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `Account Found`     | Once for each company, when it is first read                                         |
+| `Account Changed`   | When a property that people can edit has a new value, such as `industry`             |
+| `Account Refreshed` | When a property that only HubSpot sets has a new value, such as `hs_num_open_deals`  |
+
+Each carries every property that has a value, as `hubspot_<property>`. The last two also name what changed, so a trigger can ask for one property: `{ "property": "changed.hubspot_industry", "operator": "=", "value": "true" }`. Always give an `Account Refreshed` trigger such a condition: counts and dates change often, and each event is a decision. To score a company when it is new and again when its size changes, use `Account Found` with no condition and `Account Changed` with `changed.hubspot_numberofemployees`.
 
 ## What an account event does
 
