@@ -20,12 +20,12 @@ Treat the specifics below as **observed at a point in time, not guaranteed**. Pe
 
 **Over the sign-in, Claude has the user's role, nothing more.** Crew reads the role itself rather than from the token, so a role change applies within minutes, without signing in again. The two roles:
 
-| Role     | Holds                                                                                                 | Cannot                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `member` | Every read, plus Agent, channel, catalog, MCP-connection and webhook writes                           | Save the Context page, rename the workspace, manage members |
-| `admin`  | Everything `member` holds, plus `workspace:manage` (Context, workspace settings) and `members:manage` | —                                                           |
+| Role     | Holds                                                                                                                                                               | Cannot                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `member` | Reads Agents, decisions, the event catalog, channels, MCP connections and webhooks, and acts on decisions (approve, reject, edit and send)                          | Everything else: seeing people or accounts; creating or changing Agents, dry runs, channels, webhooks, the event catalog or connections; the Context page, workspace settings and members |
+| `admin`  | Everything a member can, plus seeing people and accounts, creating and changing Agents, channels, webhooks, events and connections, workspace settings, and members | —                                                                                                                                                                                         |
 
-An invited person joins as `member`; an admin promotes them under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
+An admin changes a person's role under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
 
 **A personal access token carries a scope instead of a role.** Tokens (Settings → MCP → Access tokens) are for scripts and clients without OAuth. Each is minted in one workspace and stays there:
 

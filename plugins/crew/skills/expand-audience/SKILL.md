@@ -1,7 +1,7 @@
 ---
 name: expand-audience
 description: Use when someone has a list of companies, accounts or firms and wants Crew to find the right person at each and reach out, when they say "find the right person at these companies", "expand my audience from this list", "I have a list of companies to reach", or "set up a personal outreach agent from my contacts or LinkedIn connections", when they paste a multi-part outreach plan (contact intelligence, outreach, follow-up, content) and ask whether Crew can do it, or when a visitor-identification feed names companies and they want the people there.
-compatibility: Needs the Crew MCP on the user's workspace with webhook access (an admin or member sign-in, or a `setup` token), Python 3, a machine that can reach the Crew webhook (Claude Code or Cowork), the sibling skills send-list and linkedin-outreach (the crew plugin installs all three), and for LinkedIn a HeyReach channel (a workspace feature: the plugin README's Workspace features table).
+compatibility: Needs the Crew MCP on the user's workspace with webhook access (a role that holds webhooks:write, or a token with the setup scope), Python 3, a machine that can reach the Crew webhook (Claude Code or Cowork), the sibling skills send-list and linkedin-outreach (the crew plugin installs all three), and for LinkedIn a HeyReach channel (a workspace feature: the plugin README's Workspace features table).
 ---
 
 # Expand an audience: from accounts to the right people

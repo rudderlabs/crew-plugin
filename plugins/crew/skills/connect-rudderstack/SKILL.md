@@ -1,7 +1,7 @@
 ---
 name: connect-rudderstack
 description: Connect a customer's existing RudderStack workspace to their Crew (RudderCrew) workspace so real events reach Crew Agents. Checks what is already connected, creates the Crew webhook only when needed, picks the source and its events with the RudderStack MCP, has the user add a RudderStack Webhook destination (in the RudderStack app, with Terraform or with rudder-cli), filters events with a transformation, tests the token before RudderStack depends on it, and checks events arrive on both sides. Use when the user wants to send their RudderStack events, event stream, track calls or a source to Crew, connect or hook RudderStack up to Crew, or when Crew gets no events or an Agent never fires although RudderStack shows traffic. Trigger even when the user names only the customer ("hook Acme's RudderStack up to Crew") without saying "webhook".
-compatibility: The Crew MCP signed in with a role that can create webhooks (admin or member), or a token with the setup scope; the RudderStack MCP (RudderStack's rudder-core plugin) and a RudderStack login that can add destinations, or the customer's Terraform or rudder-cli project; Python 3 for the test event. Builds on the workspace-setup skill in this plugin.
+compatibility: The Crew MCP signed in with a role that holds webhooks:write, or a token with the setup scope; the RudderStack MCP (RudderStack's rudder-core plugin) and a RudderStack login that can add destinations, or the customer's Terraform or rudder-cli project; Python 3 for the test event. Builds on the workspace-setup skill in this plugin.
 ---
 
 # Connect RudderStack to Crew
