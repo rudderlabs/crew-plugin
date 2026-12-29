@@ -45,11 +45,11 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crew_searchTools`, `crew_runReadTool`, `crew_runWriteTool`, `crew_runDestructiveTool`
 
-- A sign-in that can change things may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
+- Every sign-in may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
 - `crew_searchTools` finds a tool that is not in your list. Give `query` a few words on what you want to do and it returns up to 5 matches, each with its description, its inputs and the run tool that runs it. Or give `areas` up to 3 area ids and it lists every unlisted tool of those areas, one line each and without inputs; search a tool's exact name to get them. It finds only Crew's own tools. The outside tools an Agent calls during a decision are `mcp_listTools`.
 - A run tool takes the exact tool `name` the search gave and its `arguments`, and answers exactly as that tool would, refusals included. A tool runs only through the run tool of its own kind; a tool of another kind is refused, and the answer names the right run tool. A tool already in your list is refused too: call it directly. `crew_runReadTool` runs a tool that only reads. `crew_runWriteTool` runs a tool that creates or changes something. `crew_runDestructiveTool` runs a tool that deletes, overwrites, sends or publishes something.
 - A run tool changes nothing about when to ask first: ask as this map and the found tool's own description say. For `crew_runDestructiveTool`, get the person's yes to exactly that action before the call, every time.
-- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`, and keeps every tool it may use in its list.
+- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`.
 
 ### Agents
 

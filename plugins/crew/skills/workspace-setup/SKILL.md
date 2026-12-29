@@ -15,6 +15,8 @@ The default path has three stages. The first gets one Agent deciding on events i
 
 Tell the user what is done and what is next in their words: Agent, dry run, Shadow, Live, the Decisions page. Not stage numbers, "body" or "harness".
 
+Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
 ## Who does what
 
 | Who                                                | Does                                                                                                                                                                                                                            |
@@ -152,7 +154,7 @@ Read `references/mcp-map.md` for what's available, what's gated, and how to reas
 
 **Over MCP an agent can be created, edited as a draft, published with `draft_publish`, moved between Off, Shadow and Live, and dry-run.** Going Live, and publishing onto a Live Agent, need the user's explicit yes, and a workspace can turn both off for assistants.
 
-**A person's facts need `users:read`.** That covers `users_*` and the enrichment tools that answer about a person (`enrichment_preview`, `refresh`, `personResults`, `getGeneration`); listing and writing enrichment definitions needs only an Agent or people permission. Over the sign-in `users:read` comes from the user's role. On a personal access token it needs the `people`, `setup` or `reviews` scope: a default `read` or `write` token answers `FORBIDDEN: Missing permission: users:read`.
+**A person's facts need `users:read`.** That covers `users_*` and the enrichment tools that answer about a person (`enrichment_preview` through `crew_runWriteTool`, `refresh`, `personResults`, `getGeneration`); listing and writing enrichment definitions needs only an Agent or people permission. Over the sign-in `users:read` comes from the user's role. On a personal access token it needs the `people`, `setup` or `reviews` scope: a default `read` or `write` token answers `FORBIDDEN: Missing permission: users:read`.
 
 **The universal fallback is the paste-ready artifact.** When Claude can't write something directly, hand the user a clean, complete, copy-pasteable block — context markdown, an event catalog JSON, an agent body. This is a first-class outcome, not a consolation prize: the human keeps review control, which is usually right for a customer-facing workspace anyway.
 

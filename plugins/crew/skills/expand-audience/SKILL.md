@@ -10,6 +10,8 @@ compatibility: Needs the Crew MCP on the user's workspace with webhook access (a
 seed ─▶ Expand Agent (research inside Crew) ─▶ <LEAD_EVENT> through the loopback ─▶ Outreach Agent (a channel skill)
 ```
 
+Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
 This skill owns the first three: scoping the ask, the seed, and the Expand Agent with its loopback. `linkedin-outreach` owns the Outreach Agent. `send-list` sends every list. Link to them; never restate them.
 
 ## Only a human can do these
