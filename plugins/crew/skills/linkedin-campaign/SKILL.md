@@ -10,6 +10,8 @@ Four pieces: **treg** for leads, the **HeyReach MCP** for campaigns, the **Crew 
 it exposes, and the sibling skill **linkedin-outreach** for the Agent itself. This skill adds
 the steps before it and one in the middle. It works on any Crew workspace.
 
+Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
 **First: a list, or a search?** This skill is for Crew finding the leads. If the user already has
 the people (a CSV, a CRM export, their own connections or warm contacts), stop here and load
 `linkedin-outreach`: it builds the same Agent from their list and needs no treg or jq. When the
@@ -29,8 +31,9 @@ step 2, not here.
   this skill's folder.
 - **The Crew MCP**, connected to the user's own workspace. Its server name varies; its tools are
   `agent_create`, `webhooks_list` and the like. An "Agent setup" token covers every call here; a
-  "People" token covers all but `webhooks_create`; an OAuth role needs `skills:write`, `users:read`,
-  `users:write`, `mcp:read`, `webhooks:read` and `webhooks:write`. If a tool is missing from the
+  "People" token covers all but `webhooks_create` (through `crew_runWriteTool`); an OAuth role needs
+  `skills:write`, `users:read`, `users:write`, `mcp:read`, `webhooks:read` and `webhooks:write`. If a
+  tool is missing from the
   list, look for it with `crew_searchTools` first; if search does not find it, the token lacks its
   permission.
 - **In the workspace:** a HeyReach channel (`channels_list`). With none, the user connects their
@@ -73,13 +76,15 @@ file under `~/crew-lists/webhooks/` (step 6).
   webhook, the event, the campaign or what is sent.
 - Crew writes change the user's real workspace: webhooks (only the UI can revoke one), enrichments,
   the Agent, and the people step 9 seeds. List them and wait for a yes before step 6. On a workspace
-  linked to RudderStack, `webhooks_create` also sets up a RudderStack source and returns its write
+  linked to RudderStack, `webhooks_create` (through `crew_runWriteTool`) also sets up a RudderStack
+  source and returns its write
   key once: never repeat it.
 - HeyReach writes (lists, campaigns, starts) act on the team's real LinkedIn sender: show the plan
   and wait for a yes. Never enroll a lead or send from this skill; only a Live Agent does that.
 - Only a human: connect HeyReach, edit or revoke an existing webhook or its mapping, decide to go Live. Creating
-  a webhook with its mapping is the Crew MCP's `webhooks_create` (step 6). If that tool is missing
-  (the Crew MCP token lacks `webhooks:write`), ask for an "Agent setup" token, or with the user's
+  a webhook with its mapping is the Crew MCP's
+  `webhooks_create` (step 6, through `crew_runWriteTool`). If `crew_searchTools` does not find it (the
+  Crew MCP token lacks `webhooks:write`), ask for an "Agent setup" token, or with the user's
   opt-in drive the UI: [references/browser-steps.md](references/browser-steps.md).
 
 ## Steps
@@ -126,8 +131,9 @@ file under `~/crew-lists/webhooks/` (step 6).
 6. **Identity webhook.** A research enrichment runs only for a person with an external id, an email
    or a phone. A LinkedIn URL is a _send address_ and does not count, so without this step every
    research enrichment is skipped. Reuse a **custom**-format webhook whose mapping is exactly the one
-   below (`webhooks_list`, status `active`). Only when none matches, create it with `webhooks_create`
-   (needs the workspace's Profile enrichment feature); the mapping is active from the start:
+   below (`webhooks_list`, status `active`). Only when none matches, run
+   `webhooks_create` through `crew_runWriteTool` with the JSON below (needs the workspace's Profile
+   enrichment feature); the mapping is active from the start:
 
    ```json
    {
@@ -144,7 +150,8 @@ file under `~/crew-lists/webhooks/` (step 6).
 
    Each webhook gets its own file, `~/crew-lists/webhooks/<webhookId>.env`, with `CREW_WEBHOOK_URL`
    and `CREW_WEBHOOK_TOKEN`, made and filled as `workspace-setup`'s `references/events-catalog.md` →
-   "Test events from Claude Code" step 2 says. `webhooks_create` returns the full `url` and the token
+   "Test events from Claude Code" step 2 says. `webhooks_create` (through `crew_runWriteTool`) returns
+   the full `url` and the token
    once, and neither can be fetched again: write them straight into the file and never repeat them
    in a reply. A retry after a lost response makes a second webhook, so check `webhooks_list` by name
    first. No lead webhook either? Create it the same way with
@@ -152,7 +159,8 @@ file under `~/crew-lists/webhooks/` (step 6).
    while its file is on this machine.
 
 7. **Enrichments.** [references/enrichments.md](references/enrichments.md): preview each definition
-   on two leads with `subject.externalIds = {"linkedin.member_id": "<id>"}`, then `enrichment_create`
+   on two leads with `subject.externalIds = {"linkedin.member_id": "<id>"}`, then
+   search `enrichment_create` with `crew_searchTools` and run it through `crew_runWriteTool`
    without stopping: the yes before step 6 covers it, so the list of writes says "created after a
    preview", never "shown to you first". Show the previews with the Dry Run (step 10).
 8. **Agent.** linkedin-outreach step 5: fill its `references/agent-body.json` with the step-5

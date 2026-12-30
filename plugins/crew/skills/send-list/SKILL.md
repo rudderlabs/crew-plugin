@@ -10,6 +10,8 @@ compatibility: Needs the Crew MCP (an "Agent setup" token, or a role with webhoo
 1 build the list ─▶ 2 drop people Crew already works on ─▶ 3 user reviews ─▶ 4 pick the Agent ─▶ 5 webhook ─▶ 6 dry run ─▶ 7 send
 ```
 
+Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
 Any source can make the list. Crew needs each row to be one person, known by a LinkedIn profile or an email:
 
 | Column                               |                                                                                                                                                                                                                                                                                  |
@@ -80,7 +82,7 @@ If no Agent fits, build one with the `workspace-setup` skill, and give it a trig
 Send to the webhook the Agent's trigger already comes in on, if there is one. Otherwise use a `Lists` webhook.
 
 - **An existing webhook** (`webhooks_list` shows each one's format and mapping). The MCP never returns its credential. If `~/crew-lists/webhooks/<webhookId>.env` already exists, use it. Otherwise, a webhook linked to RudderStack shows a RudderStack ingest URL with `writeKey=` on Crew's Webhooks page; webhooks that aren't linked show their token only once, at creation, and can't be read again, so use a `Lists` webhook (next bullet). Never ask for the ingest URL in the chat: the write key in it lets anyone send events. The user writes the file themselves, for example `(umask 077; mkdir -p ~/crew-lists/webhooks; pbpaste | sed 's/^/CREW_INGEST_URL=/' > ~/crew-lists/webhooks/<webhookId>.env)` after copying the URL, and you check only that it exists (`test -s`). For a `custom` webhook, also write `body.json`: a template that puts each field where the webhook's mapping reads it (see `scripts/send_leads.py` for `$event`, `$id`, `$row` and `$row.<column>`).
-- **A `Lists` webhook.** If one of the `webhookId`s from `webhooks_list` already has a file `~/crew-lists/webhooks/<webhookId>.env`, use it. Otherwise call `webhooks_create` with `{"name": "Lists", "format": "rudderstack"}` and write `CREW_WEBHOOK_URL` and `CREW_WEBHOOK_TOKEN` to that file as `workspace-setup`'s `references/events-catalog.md` → "Test events from Claude Code" step 2 says, with the URL exactly as answered. The token is shown once. Never print it. If the create response is lost, call `webhooks_list` again and find the webhook by name before you create another.
+- **A `Lists` webhook.** If one of the `webhookId`s from `webhooks_list` already has a file `~/crew-lists/webhooks/<webhookId>.env`, use it. Otherwise run `webhooks_create` through `crew_runWriteTool` with `{"name": "Lists", "format": "rudderstack"}` and write `CREW_WEBHOOK_URL` and `CREW_WEBHOOK_TOKEN` to that file as `workspace-setup`'s `references/events-catalog.md` → "Test events from Claude Code" step 2 says, with the URL exactly as answered. The token is shown once. Never print it. If the create response is lost, call `webhooks_list` again and find the webhook by name before you create another.
 
 One file per webhook keeps each Crew workspace on its own webhook. Never write a send script of your own: `send_leads.py` covers both kinds.
 

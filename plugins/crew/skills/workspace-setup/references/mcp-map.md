@@ -20,12 +20,12 @@ Treat the specifics below as **observed at a point in time, not guaranteed**. Pe
 
 **Over the sign-in, Claude has the user's role, nothing more.** Crew reads the role itself rather than from the token, so a role change applies within minutes, without signing in again. The two roles:
 
-| Role     | Holds                                                                                                 | Cannot                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `member` | Every read, plus Agent, channel, catalog, MCP-connection and webhook writes                           | Save the Context page, rename the workspace, manage members |
-| `admin`  | Everything `member` holds, plus `workspace:manage` (Context, workspace settings) and `members:manage` | —                                                           |
+| Role     | Holds                                                                                                                                                               | Cannot                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `member` | Reads Agents, decisions, the event catalog, channels, MCP connections and webhooks, and acts on decisions (approve, reject, edit and send)                          | Everything else: seeing people or accounts; creating or changing Agents, dry runs, channels, webhooks, the event catalog or connections; the Context page, workspace settings and members |
+| `admin`  | Everything a member can, plus seeing people and accounts, creating and changing Agents, channels, webhooks, events and connections, workspace settings, and members | —                                                                                                                                                                                         |
 
-An invited person joins as `member`; an admin promotes them under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
+An admin changes a person's role under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
 
 **A personal access token carries a scope instead of a role.** Tokens (Settings → MCP → Access tokens) are for scripts and clients without OAuth. Each is minted in one workspace and stays there:
 
@@ -34,7 +34,7 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 | `read`    | Agent, decision, catalog and channel reads                                                                                             |
 | `write`   | Agent writes, dry runs and Calibrate                                                                                                   |
 | `people`  | Everything `write` has, plus people and enrichment results (`users_*`, `enrichment_preview`, ...), API connections and `webhooks_list` |
-| `setup`   | Everything `people` has, plus `webhooks_create` and the account event rule writes (`accounts_saveEventRule`, `accounts_deleteEventRule`) |
+| `setup`   | Everything `people` has, plus `webhooks_create`, the account event rule writes (`accounts_saveEventRule`, `accounts_deleteEventRule`) and the choice of HubSpot companies |
 | `reviews` | Reads, the decision actions (approve, edit and send, reject), and people reads; no Agent or webhook writes                             |
 
 ## Crew MCP
@@ -45,11 +45,11 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crew_searchTools`, `crew_runReadTool`, `crew_runWriteTool`, `crew_runDestructiveTool`
 
-- A sign-in that can change things may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
+- Every sign-in may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
 - `crew_searchTools` finds a tool that is not in your list. Give `query` a few words on what you want to do and it returns up to 5 matches, each with its description, its inputs and the run tool that runs it. Or give `areas` up to 3 area ids and it lists every unlisted tool of those areas, one line each and without inputs; search a tool's exact name to get them. It finds only Crew's own tools. The outside tools an Agent calls during a decision are `mcp_listTools`.
 - A run tool takes the exact tool `name` the search gave and its `arguments`, and answers exactly as that tool would, refusals included. A tool runs only through the run tool of its own kind; a tool of another kind is refused, and the answer names the right run tool. A tool already in your list is refused too: call it directly. `crew_runReadTool` runs a tool that only reads. `crew_runWriteTool` runs a tool that creates or changes something. `crew_runDestructiveTool` runs a tool that deletes, overwrites, sends or publishes something.
 - A run tool changes nothing about when to ask first: ask as this map and the found tool's own description say. For `crew_runDestructiveTool`, get the person's yes to exactly that action before the call, every time.
-- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`, and keeps every tool it may use in its list.
+- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`.
 
 ### Agents
 
@@ -125,8 +125,19 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 - `enrichment_update` and `enrichment_disable` reach every Live Agent that names the enrichment at its next event, with no publish step: ask first, and read `enrichment_dependents` to say which Agents. `enrichment_health` shows how each enrichment's lookups went; `enrichment_suggestOutputs` is a model call that proposes outputs from a brief.
 - `accounts_list` and `accounts_get` are the companies the workspace's people are grouped into, where Accounts is on: ids, domains, people and the Agents that decided there. Read-only; every account write (merge, move, confirm, exclude a domain) stays in the app. An account id scopes `analytics_getAnalytics` (`accounts`) and is the sample `enrichment_preview` takes (`accountId`) for an enrichment whose `subject` is `account`.
 - **An enrichment is about a person or an account.** With `subject: "account"` it runs once per account, not once per person, and what it finds becomes facts about that account: two people at one company share one run. It can research, or call an API connection or an MCP tool; research starts from the account's domain and name, and an account with no domain answers `missing_input`. It needs Accounts on. An account Agent reads the facts; a person Agent reads them only with `accountContext.enabled` in its body, and a message may use only the ones it lists as `mentionable`.
-- `accounts_listEventRules`, `accounts_saveEventRule` and `accounts_deleteEventRule` are the workspace's account event rules: which event names are about an account and where its id is. An account Agent (`subject: "account"`) receives only events whose name has one. The read needs any one of `users:read`, `skills:read` or `catalog:read`, so every role and token scope has it, and it answers whether or not account decisions is on. The two writes need `webhooks:write`: a role that can create webhooks, or a token with the `setup` scope. Saving a rule with `about: "account"` stops events of that name creating people and reaching person Agents, and deleting one reverses that: ask first, and say so. `account-agents.md` → "The account event rule" has the fields and refusals.
+- `accounts_listEventRules`, `accounts_saveEventRule` and `accounts_deleteEventRule` are the workspace's account event rules: which event names are about an account and where its id is. An account Agent (`subject: "account"`) receives only events whose name has one, and the three events of [HubSpot companies](#hubspot-companies), which need none. The read needs any one of `users:read`, `skills:read` or `catalog:read`, so every role and token scope has it, and it answers whether or not account decisions is on. The two writes need `webhooks:write`: a role that can create webhooks, or a token with the `setup` scope. Saving a rule with `about: "account"` stops events of that name creating people and reaching person Agents, and deleting one reverses that: ask first, and say so. `account-agents.md` → "The account event rule" has the fields and refusals.
 - Profile enrichment, Accounts and Account decisions are workspace features: [Workspace features](../../../README.md#workspace-features).
+
+### HubSpot companies
+
+`hubspotconnection_get`, `hubspotconnection_properties`, `accountsources_get`, `accountsources_preview`, `accountsources_save`, `accountsources_setStatus`, `accountsources_agentRun`, `accountsources_startAgentRun`
+
+- Crew reads the companies of the user's HubSpot into accounts and checks for changes about every minute. It is a [workspace feature](../../../README.md#workspace-features), and needs Accounts on. When its tools are not in your list, `crew_searchTools` finds them.
+- **The service key stays with a person.** `hubspotconnection_get` says whether HubSpot is connected. When it is not, tell the user to paste a HubSpot service key under Settings → Integrations, and never take one in the chat.
+- The order: `accountsources_preview` with the conditions (which companies), `accountsources_save`, the Agent in Shadow, then `accountsources_setStatus`. Every property that has a value becomes a fact named `hubspot_<property>`; there is nothing to pick. `hubspotconnection_properties` finds a property's name and its options: give it `q`.
+- **`accountsources_setStatus` with `on` starts the reading: ask first.** Each new company goes to every account Agent that triggers on `Account Found` and is in Shadow or Live, and each decision uses AI models. Say how many companies match and which Agents will decide. `accountsources_save` on a source that is on can bring in more companies: ask first there too.
+- An Agent turned on after the companies were read never got their events. `accountsources_startAgentRun` runs it once on each of them, and a Live Agent acts on every one: ask first, with the count from `accountsources_agentRun`.
+- What an account Agent triggers on: `account-agents.md` → "Companies from HubSpot".
 
 ### Find companies and people
 

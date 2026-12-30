@@ -6,7 +6,7 @@ Expand decides about a company. Outreach decides about a person. The step betwee
 
 ## 1. The loopback webhook
 
-Create it with `webhooks_create` (needs `webhooks:write`), with the user's yes, since a webhook cannot be removed over MCP. Before that, look for one named `Crew loopback` in `webhooks_list` and compare its mapping to the one below: reuse it only when the paths match, because a loopback with another mapping mints nobody, or the wrong person, and nothing says so, and only when its file `~/crew-lists/webhooks/<webhookId>.env` is on this machine: the token is answered once, at creation, and can be read again neither over MCP nor in the app, and the step 7 replay posts with it. A loopback whose file is missing is of no use here, so with the user's yes create a new one, and the user points the channel at it (§ 2). Read `<PROFILE_IDENTIFIER>` from the HeyReach channel's `settings.profile_url_identifier` in `channels_list` (usually `linkedin_url`): HeyReach sends to the identifier named there, so a mapping that names another one sends to nobody.
+With the user's yes, since a webhook cannot be removed over MCP, run `webhooks_create` through `crew_runWriteTool` with the JSON below (needs `webhooks:write`). Before that, look for one named `Crew loopback` in `webhooks_list` and compare its mapping to the one below: reuse it only when the paths match, because a loopback with another mapping mints nobody, or the wrong person, and nothing says so, and only when its file `~/crew-lists/webhooks/<webhookId>.env` is on this machine: the token is answered once, at creation, and can be read again neither over MCP nor in the app, and the step 7 replay posts with it. A loopback whose file is missing is of no use here, so with the user's yes create a new one, and the user points the channel at it (§ 2). Read `<PROFILE_IDENTIFIER>` from the HeyReach channel's `settings.profile_url_identifier` in `channels_list` (usually `linkedin_url`): HeyReach sends to the identifier named there, so a mapping that names another one sends to nobody.
 
 ```json
 {
@@ -38,7 +38,7 @@ Create it with `webhooks_create` (needs `webhooks:write`), with the user's yes, 
 
 No `externalIds`, so the mapping needs no workspace feature. Crew stores a LinkedIn profile URL under `user_id` as `https://www.linkedin.com/in/<slug>`, so the same person arriving twice is one person. A known contact is sent in person mode with `--key profile`, which keys the row by that same canonical URL (the script builds it from however the export wrote the link); the script's default key for such a row, `linkedin:<slug>`, is a different person to Crew, and the two would never share an Outreach history. A row with its own `id` keeps it.
 
-**The token.** `webhooks_create` answers the webhook's URL and bearer token once. Write them to `~/crew-lists/webhooks/<webhookId>.env` as `CREW_WEBHOOK_URL=...` and `CREW_WEBHOOK_TOKEN=...` inside one shell command with `umask 077`, and never echo either. The step 7 replay reads that file.
+**The token.** `webhooks_create` (through `crew_runWriteTool`) answers the webhook's URL and bearer token once. Write them to `~/crew-lists/webhooks/<webhookId>.env` as `CREW_WEBHOOK_URL=...` and `CREW_WEBHOOK_TOKEN=...` inside one shell command with `umask 077`, and never echo either. The step 7 replay reads that file.
 
 ## 2. The loopback channel
 

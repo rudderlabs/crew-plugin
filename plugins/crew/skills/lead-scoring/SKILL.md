@@ -24,6 +24,8 @@ it before writing the body. Two facts change most first drafts:
 - **Cold must be an action, not a hold.** A decision that takes no action loses its tier and is
   never measured, so Cold posts to a webhook.
 
+Some Crew tools are not in your tool list. This skill names the run tool for each one. Before you use one for the first time, search its exact name with `crew_searchTools` to get its inputs, unless this skill already gives them.
+
 This skill builds on `workspace-setup` (the body schema, message writing, `check_body.py`). Read
 its `references/agent-schema.md` and `references/act-writing.md` when this skill points at them.
 
@@ -84,9 +86,11 @@ The enrichment needs two workspace features: **Profile enrichment**, and the **b
 says whether a new workspace has them. When both are on, this step just works.
 
 1. Fill `references/fit-enrichment.json`: the ICP in the brief, the industry options.
-2. `enrichment_preview` with two real leads (a strong fit and a weak one) and show the user the
-   results. An empty result for a free-mail lead is correct.
-3. `enrichment_create`, and keep the id for `enrichmentIds`.
+2. Search `enrichment_preview` with `crew_searchTools`, then run it through `crew_runWriteTool` with
+   two real leads (a strong fit and a weak one) and show the user the results. An empty result for a
+   free-mail lead is correct.
+3. Search `enrichment_create` with `crew_searchTools`, then run it through `crew_runWriteTool`, and
+   keep the id for `enrichmentIds`.
 
 The preview in 2 tells you what the workspace has:
 
