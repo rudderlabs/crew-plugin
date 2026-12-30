@@ -20,12 +20,12 @@ Treat the specifics below as **observed at a point in time, not guaranteed**. Pe
 
 **Over the sign-in, Claude has the user's role, nothing more.** Crew reads the role itself rather than from the token, so a role change applies within minutes, without signing in again. The two roles:
 
-| Role     | Holds                                                                                                 | Cannot                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `member` | Every read, plus Agent, channel, catalog, MCP-connection and webhook writes                           | Save the Context page, rename the workspace, manage members |
-| `admin`  | Everything `member` holds, plus `workspace:manage` (Context, workspace settings) and `members:manage` | —                                                           |
+| Role     | Holds                                                                                                                                                               | Cannot                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `member` | Reads Agents, decisions, the event catalog, channels, MCP connections and webhooks, and acts on decisions (approve, reject, edit and send)                          | Everything else: seeing people or accounts; creating or changing Agents, dry runs, channels, webhooks, the event catalog or connections; the Context page, workspace settings and members |
+| `admin`  | Everything a member can, plus seeing people and accounts, creating and changing Agents, channels, webhooks, events and connections, workspace settings, and members | —                                                                                                                                                                                         |
 
-An invited person joins as `member`; an admin promotes them under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
+An admin changes a person's role under Settings → Members. The roles are configured outside the app and can grow, so a tool's own `FORBIDDEN: Missing permission: <slug>` is the authority on what the current role lacks.
 
 **A personal access token carries a scope instead of a role.** Tokens (Settings → MCP → Access tokens) are for scripts and clients without OAuth. Each is minted in one workspace and stays there:
 
@@ -45,11 +45,11 @@ An invited person joins as `member`; an admin promotes them under Settings → M
 
 `crew_searchTools`, `crew_runReadTool`, `crew_runWriteTool`, `crew_runDestructiveTool`
 
-- A sign-in that can change things may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
+- Every sign-in may be listed only the most used tools; the rest of Crew's own tools are found, not listed.
 - `crew_searchTools` finds a tool that is not in your list. Give `query` a few words on what you want to do and it returns up to 5 matches, each with its description, its inputs and the run tool that runs it. Or give `areas` up to 3 area ids and it lists every unlisted tool of those areas, one line each and without inputs; search a tool's exact name to get them. It finds only Crew's own tools. The outside tools an Agent calls during a decision are `mcp_listTools`.
 - A run tool takes the exact tool `name` the search gave and its `arguments`, and answers exactly as that tool would, refusals included. A tool runs only through the run tool of its own kind; a tool of another kind is refused, and the answer names the right run tool. A tool already in your list is refused too: call it directly. `crew_runReadTool` runs a tool that only reads. `crew_runWriteTool` runs a tool that creates or changes something. `crew_runDestructiveTool` runs a tool that deletes, overwrites, sends or publishes something.
 - A run tool changes nothing about when to ask first: ask as this map and the found tool's own description say. For `crew_runDestructiveTool`, get the person's yes to exactly that action before the call, every time.
-- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`, and keeps every tool it may use in its list.
+- A sign-in is offered a run tool only when its permissions open at least one tool of that kind. An admin has all four tools. A sign-in that can only read, such as a `read` token, has `crew_searchTools` and `crew_runReadTool`.
 
 ### Agents
 

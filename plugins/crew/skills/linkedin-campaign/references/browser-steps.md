@@ -1,7 +1,8 @@
 # Browser steps (only when the user opts in)
 
-Creating a webhook with its mapping is `webhooks_create` over the Crew MCP (SKILL.md step 6). Use
-these screens only when that tool is missing (the token lacks `webhooks:write`) or to change an
+Creating a webhook with its mapping is
+`webhooks_create` over the Crew MCP (through `crew_runWriteTool`, SKILL.md step 6). Use these screens
+only if `crew_searchTools` does not find it (the token lacks `webhooks:write`) or to change an
 existing webhook's mapping, which the MCP leaves out on purpose: it changes
 how every later event on that webhook resolves identity. Driving the UI does not change who decides.
 Use the browser on the user's Crew UI (their Crew URL); the user signs in first.

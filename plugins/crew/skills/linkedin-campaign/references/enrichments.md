@@ -1,6 +1,7 @@
 # Research enrichments for LinkedIn leads
 
-Two `research` definitions per file, ready for `enrichment_create`. Pick the file whose buyer is
+Two `research` definitions per file, ready for `enrichment_create` (through `crew_runWriteTool`). Pick
+the file whose buyer is
 closest, then rewrite the company brief's items 2–5 and the outputs for what the product touches.
 Replace `<Launch>`, `<MONTH YEAR>` (six months back), and the Tavily entry: take its `connectionId`
 and exact tool name from `mcp_listTools` (only tools with `enrichmentReadAllowed`), or drop it and
@@ -20,7 +21,8 @@ decision.
 
 ## Before saving
 
-`enrichment_preview` takes the definition, not an id, so test before you create. Pass an ad-hoc
+Search `enrichment_preview` with `crew_searchTools`, then run it through `crew_runWriteTool`. It takes
+the definition, not an id, so test before you create. Pass an ad-hoc
 subject with the member id, or research refuses with `missing_input` ("research needs an email,
 phone, external id, or a LinkedIn profile URL as the user ID"). The `linkedin:<slug>` user id these
 leads carry is not a LinkedIn profile URL, so it does not count:
