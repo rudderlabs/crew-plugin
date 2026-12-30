@@ -289,8 +289,12 @@ def check(body):
 
     fu = body.get("followUp") or {}
     window = body.get("attributionWindowDays")
-    if fu.get("enabled") and window and fu.get("gapDays") and fu["gapDays"] > window:
-        errors.append(f"followUp.gapDays {fu['gapDays']} is longer than attributionWindowDays {window}.")
+    # `gap` ("30m", "4h") takes the place of `gapDays` when it is set.
+    gap = re.fullmatch(r"(\d+)([mh])", str(fu.get("gap") or ""))
+    field = "gap" if gap else "gapDays"
+    gap_days = int(gap[1]) / (24 if gap[2] == "h" else 24 * 60) if gap else fu.get("gapDays")
+    if fu.get("enabled") and window and gap_days and gap_days > window:
+        errors.append(f"followUp.{field} {fu[field]} is longer than attributionWindowDays {window}.")
 
     errors.extend(account_errors(body, policies, ids))
 

@@ -55,7 +55,7 @@ priorityGuidance              ≤2000
 ACT
 availableActions[]            { id, type, enabled, channel, sender?, payloadTemplate? , channel fields }
 brandVoice                    ≤2000, voice rules for every message this agent writes
-followUp                      { enabled, count 1–10, gapDays 1–30, guidance ≤2000, decideGuidance }
+followUp                      { enabled, count 1–10, gapDays 1–30, gap? "30m" | "4h", guidance ≤2000, decideGuidance }
 guardrails                    { deduplicationWindow "72h", maxActionsPerEntityPerDay, …PerWeek }
 scheduling                    { triggerDelay "0s" }
 notifyChannel                 { channelId }
@@ -116,7 +116,7 @@ The body mirrors the state as `launchMode` (`shadow` | `live`) and `isActive`. P
 - **Channel binding.** Shadow accepts a bare `channelType` (a cold start, no channel picked yet). Live needs a real 27-character `channelId` on every action and rejects `channelType`. So Shadow → Live can be refused; Live → Shadow never is.
 - **Message instructions** are required for actions on the channel types `agent_bodySchema`'s invariants list: Customer.io, CleverTap (when the campaign has authored keys), Twilio, Braze, HeyReach and email. The invariants are the live answer; this is the plugin's one copy of the list, and other files link here. **Slack and webhook actions are not checked**, so check them yourself: a Slack action that posts a draft for a human needs instructions as much as an email does.
 - **Send gaps** for a bound channel: Customer.io needs a Design Studio template and a complete sender; CleverTap and Braze need a campaign.
-- **Follow-up:** `gapDays` must be within `attributionWindowDays`.
+- **Follow-up:** the gap must be within `attributionWindowDays`. `followUp.gap` (`"30m"`, `"4h"`) is the gap when it is set, and `gapDays` otherwise. **Not checked: whether the action limits leave room for the follow-ups.** They count toward the daily and the weekly limit, and one over a limit is not sent and ends the sequence. The FOLLOW-UP invariant in `agent_bodySchema` says what to set.
 - **Enrichments** named in `enrichmentIds` must exist and be enabled, and the workspace must have Profile enrichment ([Workspace features](../../../README.md#workspace-features)): a `FORBIDDEN` "Profile enrichment is not enabled for this workspace" means it is off here. Without it, leave `enrichmentIds` out and the Agent turns on.
 - **Not checked: whether the agent's tools will run.** An agent whose `agentToolNames` Shadow refuses turns on without a word. Check it yourself after the first decision ([next section](#tools-in-shadow-and-dry-runs)).
 
@@ -236,7 +236,7 @@ Don't write these; each one has misled an author before.
 | `decisionLogic.actionPolicies[].payloadTemplate` (a string) | **Looks like the message prompt and isn't.** It's a legacy pass-through that no dispatcher reads. Writing the instructions here leaves the real box empty and generates nothing. Use `availableActions[].payloadTemplate.prompt`. |
 | `decisionLogic.actionPolicies[].shadow`                     | Retired. Shadow is the agent's runtime state now, set with `agent_update`. Still parsed for old version snapshots.                                                                                                                |
 | `status: draft \| active \| paused` in a body               | The old state model. The states are `off`, `shadow`, `live`, and they live on the row.                                                                                                                                            |
-| Duration strings in `followUp.gapDays`                      | It's an integer number of days.                                                                                                                                                                                                   |
+| Duration strings in `followUp.gapDays`                      | It's an integer number of days. A gap in minutes or hours goes in `followUp.gap`, beside it.                                                                                                                                      |
 
 ## Failure modes
 
