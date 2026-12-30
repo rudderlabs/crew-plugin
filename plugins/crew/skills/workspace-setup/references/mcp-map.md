@@ -130,7 +130,7 @@ An admin changes a person's role under Settings → Members. The roles are confi
 
 ### HubSpot companies
 
-`hubspotconnection_get`, `hubspotconnection_properties`, `accountsources_get`, `accountsources_preview`, `accountsources_save`, `accountsources_setStatus`, `accountsources_agentRun`, `accountsources_startAgentRun`
+`hubspotconnection_get`, `hubspotconnection_properties`, `hubspotconnection_owners`, `hubspotconnection_saveWriting`, `accountsources_get`, `accountsources_preview`, `accountsources_save`, `accountsources_setStatus`, `accountsources_agentRun`, `accountsources_startAgentRun`
 
 - Crew reads the companies of the user's HubSpot into accounts and checks for changes about every minute. It is a [workspace feature](../../../README.md#workspace-features), and needs Accounts on. When its tools are not in your list, `crew_searchTools` finds them.
 - **The service key stays with a person.** `hubspotconnection_get` says whether HubSpot is connected. When it is not, tell the user to paste a HubSpot service key under Settings → Integrations, and never take one in the chat.
@@ -138,6 +138,11 @@ An admin changes a person's role under Settings → Members. The roles are confi
 - **`accountsources_setStatus` with `on` starts the reading: ask first.** Each new company goes to every account Agent that triggers on `Account Found` and is in Shadow or Live, and each decision uses AI models. Say how many companies match and which Agents will decide. `accountsources_save` on a source that is on can bring in more companies: ask first there too.
 - An Agent turned on after the companies were read never got their events. `accountsources_startAgentRun` runs it once on each of them, and a Live Agent acts on every one: ask first, with the count from `accountsources_agentRun`.
 - What an account Agent triggers on: `account-agents.md` → "Companies from HubSpot".
+- **`hubspotconnection_saveWriting` (through `crew_runDestructiveTool`) lets Agents change the user's HubSpot: ask first, with the exact properties.** `enabled: true` adds the HubSpot channel to the workspace, and `false` deletes it. `properties` replaces the list of company properties an Agent may write, so send the whole list. What you leave out stays as it is. A task needs the channel only, and no property on the list.
+  - It is a [workspace feature](../../../README.md#workspace-features) of its own, and needs a sign-in whose role holds `workspace:manage`; no access token can call it. Without that, ask a person who has that role to do both on the Channels page in the app. Making a new property is always done there.
+  - `writing.missingScopes` in the answer names what the user must add to the service key in HubSpot.
+  - While the channel is deleted its Agents write nothing, and an action that waits for approval keeps waiting. Both work again once the channel is added back.
+- An account Agent writes through that channel: `writing.channelId` in `hubspotconnection_get` is its id, and `agent_bodySchema` has the action. `hubspotconnection_owners` (through `crew_runReadTool`) lists who can own a company or get a task, with the id the action takes. When two people share a name, ask the user which one.
 
 ### Find companies and people
 
